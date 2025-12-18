@@ -1,0 +1,3543 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>网络安全题目管理系统</title>
+    <style>
+        :root {
+            --primary-color: #2575fc;
+            --secondary-color: #6a11cb;
+            --success-color: #4caf50;
+            --error-color: #f44336;
+            --warning-color: #ff9800;
+            --info-color: #2196f3;
+            --text-color: #333;
+            --light-text: #777;
+            --bg-color: #f5f7fa;
+            --card-bg: #fff;
+            --border-radius: 12px;
+            --box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--text-color);
+            position: relative;
+            overflow-x: hidden;
+            z-index: 1;
+        }
+        
+        /* 动态背景效果 */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%23ffffff" fill-opacity="0.05" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,122.7C672,117,768,139,864,154.7C960,171,1056,181,1152,165.3C1248,149,1344,107,1392,85.3L1440,64L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') no-repeat bottom;
+            background-size: cover;
+            z-index: -1;
+        }
+        
+        /* 浮动气泡效果 */
+        .bubble {
+            position: fixed;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float 20s infinite ease-in-out;
+            z-index: -1;
+        }
+        
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) translateX(0) rotate(0deg);
+            }
+            25% {
+                transform: translateY(-20px) translateX(10px) rotate(90deg);
+            }
+            50% {
+                transform: translateY(10px) translateX(-10px) rotate(180deg);
+            }
+            75% {
+                transform: translateY(-15px) translateX(5px) rotate(270deg);
+            }
+        }
+        
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 20px 30px;
+            margin: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: var(--transition);
+            animation: slideDown 0.6s ease-out;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        header:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+        
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+        
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 20px;
+            box-shadow: 0 4px 10px rgba(37, 117, 252, 0.3);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 4px 10px rgba(37, 117, 252, 0.3);
+            }
+            50% {
+                box-shadow: 0 4px 20px rgba(37, 117, 252, 0.6);
+            }
+            100% {
+                box-shadow: 0 4px 10px rgba(37, 117, 252, 0.3);
+            }
+        }
+        
+        .header-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-color);
+            letter-spacing: -0.5px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .user-details {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .user-name {
+            font-weight: 600;
+            color: var(--text-color);
+        }
+        
+        .user-role {
+            font-size: 12px;
+            color: var(--light-text);
+            background: rgba(37, 117, 252, 0.1);
+            padding: 2px 8px;
+            border-radius: 12px;
+            display: inline-block;
+        }
+        
+        .logout-btn {
+            background: linear-gradient(135deg, var(--error-color), #d32f2f);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(244, 67, 54, 0.3);
+            position: relative;
+            z-index: 10;
+            user-select: none;
+            -webkit-user-select: none;
+            cursor: pointer;
+        }
+        
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(244, 67, 54, 0.4);
+            background: linear-gradient(135deg, #d32f2f, var(--error-color));
+        }
+        
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px 20px;
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: var(--border-radius);
+            padding: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            backdrop-filter: blur(5px);
+        }
+        
+        .tab {
+            padding: 12px 24px;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--light-text);
+            border-radius: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            z-index: 10;
+            user-select: none;
+            -webkit-user-select: none;
+            cursor: pointer;
+        }
+        
+        .tab::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: -1;
+        }
+        
+        .tab:hover {
+            color: var(--primary-color);
+            background: rgba(37, 117, 252, 0.05);
+            transform: translateY(-2px);
+        }
+        
+        .tab.active {
+            color: white;
+            box-shadow: 0 4px 10px rgba(37, 117, 252, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .tab.active::before {
+            opacity: 1;
+        }
+        
+        /* 管理员相关样式 */
+        .admin-badge {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+            box-shadow: 0 2px 5px rgba(238, 90, 36, 0.3);
+            animation: glow 2s infinite alternate;
+        }
+        
+        @keyframes glow {
+            from {
+                box-shadow: 0 2px 5px rgba(238, 90, 36, 0.3);
+            }
+            to {
+                box-shadow: 0 4px 15px rgba(238, 90, 36, 0.6);
+            }
+        }
+        
+        .admin-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            margin-bottom: 20px;
+            border: 2px solid rgba(238, 90, 36, 0.2);
+        }
+        
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, rgba(37, 117, 252, 0.1), rgba(106, 17, 203, 0.1));
+            border: 1px solid rgba(37, 117, 252, 0.2);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(37, 117, 252, 0.2);
+        }
+        
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: var(--light-text);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .user-management-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .user-management-table th,
+        .user-management-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        .user-management-table th {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+        
+        .user-management-table tr:hover {
+            background: rgba(37, 117, 252, 0.05);
+        }
+        
+        .role-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .role-admin {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+        }
+        
+        .role-teacher {
+            background: linear-gradient(135deg, #4ecdc4, #44a08d);
+            color: white;
+        }
+        
+        .role-student {
+            background: linear-gradient(135deg, #a8edea, #fed6e3);
+            color: #333;
+        }
+        
+        .user-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+            border-radius: 6px;
+            position: relative;
+            z-index: 10;
+            user-select: none;
+            -webkit-user-select: none;
+            cursor: pointer;
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, #ffa726, #ff9800);
+            color: white;
+            position: relative;
+            z-index: 10;
+            user-select: none;
+            -webkit-user-select: none;
+            cursor: pointer;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ef5350, #f44336);
+            color: white;
+            position: relative;
+            z-index: 10;
+            user-select: none;
+            -webkit-user-select: none;
+            cursor: pointer;
+        }
+        
+        .logs-container {
+            background: rgba(30, 30, 30, 0.9);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 14px;
+            max-height: 400px;
+            overflow-y: auto;
+            color: #f8f8f2;
+        }
+        
+        .log-entry {
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 4px solid #4caf50;
+        }
+        
+        .log-entry.error {
+            border-left-color: #f44336;
+            background: rgba(244, 67, 54, 0.1);
+        }
+        
+        .log-entry.warning {
+            border-left-color: #ff9800;
+            background: rgba(255, 152, 0, 0.1);
+        }
+        
+        .log-timestamp {
+            color: #888;
+            font-size: 12px;
+        }
+        
+        .log-level {
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeInContent 0.5s ease-out;
+        }
+        
+        @keyframes fadeInContent {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .problem-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .problem-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .problem-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+        
+        .problem-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+        
+        .problem-card:hover::before {
+            transform: scaleX(1);
+        }
+        
+        .problem-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .problem-id {
+            font-weight: 700;
+            color: var(--primary-color);
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .problem-id::before {
+            content: '#';
+            font-size: 14px;
+            opacity: 0.7;
+        }
+        
+        .problem-difficulty {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .difficulty-easy {
+            background: linear-gradient(135deg, #4caf50, #66bb6a);
+            color: white;
+        }
+        
+        .difficulty-medium {
+            background: linear-gradient(135deg, #ff9800, #ffa726);
+            color: white;
+        }
+        
+        .difficulty-hard {
+            background: linear-gradient(135deg, #f44336, #ef5350);
+            color: white;
+        }
+        
+        .problem-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--text-color);
+            line-height: 1.4;
+        }
+        
+        .problem-score {
+            font-size: 16px;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .problem-score::before {
+            content: '🏆';
+        }
+        
+        .problem-description {
+            font-size: 14px;
+            color: var(--light-text);
+            margin-bottom: 20px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            line-height: 1.5;
+        }
+        
+        .problem-actions {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            transition: left 0.5s;
+        }
+        
+        .btn:hover::before {
+            left: 100%;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            box-shadow: 0 4px 10px rgba(37, 117, 252, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(37, 117, 252, 0.4);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, var(--error-color), #d32f2f);
+            color: white;
+            box-shadow: 0 4px 10px rgba(244, 67, 54, 0.3);
+        }
+        
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(244, 67, 54, 0.4);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, var(--success-color), #66bb6a);
+            color: white;
+            box-shadow: 0 4px 10px rgba(76, 175, 80, 0.3);
+        }
+        
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(76, 175, 80, 0.4);
+        }
+        
+        .btn-success:hover {
+            background-color: #388e3c;
+        }
+        
+        /* 题目详情样式 */
+        .problem-detail-header {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .problem-detail-header h2 {
+            margin: 0 0 15px 0;
+            color: var(--primary-color);
+            font-size: 24px;
+        }
+        
+        .problem-meta {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .problem-id-detail {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--text-color);
+        }
+        
+        .problem-score-detail {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--secondary-color);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .problem-section {
+            margin-bottom: 25px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: var(--border-radius);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .problem-section h3 {
+            margin: 0 0 15px 0;
+            color: var(--primary-color);
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .sample-code {
+            background: rgba(30, 30, 30, 0.8);
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .constraints {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .constraint-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: var(--border-radius);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        
+        .answer-box {
+            padding: 15px;
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.1), rgba(76, 175, 80, 0.2));
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            border-radius: var(--border-radius);
+            font-weight: bold;
+            color: var(--success-color);
+            font-size: 16px;
+        }
+        
+        /* 图标样式 */
+        .icon-trophy::before { content: "🏆"; }
+        .icon-description::before { content: "📝"; }
+        .icon-input::before { content: "⌨️"; }
+        .icon-output::before { content: "📤"; }
+        .icon-code::before { content: "💻"; }
+        .icon-lightbulb::before { content: "💡"; }
+        .icon-clock::before { content: "⏱️"; }
+        .icon-time::before { content: "⏰"; }
+        .icon-memory::before { content: "💾"; }
+        .icon-check::before { content: "✅"; }
+        .icon-user::before { content: "👤"; }
+        .icon-answer::before { content: "📝"; }
+        .icon-info::before { content: "ℹ️"; }
+        
+        /* 提交详情样式 */
+        .submission-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: var(--border-radius);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        
+        .info-label {
+            font-size: 14px;
+            color: var(--light-text);
+            font-weight: 500;
+        }
+        
+        .info-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .status-box {
+            padding: 15px;
+            border-radius: var(--border-radius);
+            font-weight: bold;
+            font-size: 16px;
+            text-align: center;
+        }
+        
+        .status-box.success {
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.1), rgba(76, 175, 80, 0.2));
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            color: var(--success-color);
+        }
+        
+        .status-box.error {
+            background: linear-gradient(135deg, rgba(244, 67, 54, 0.1), rgba(244, 67, 54, 0.2));
+            border: 1px solid rgba(244, 67, 54, 0.3);
+            color: var(--error-color);
+        }
+        
+        .form-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--text-color);
+            font-size: 15px;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid rgba(0, 0, 0, 0.08);
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: rgba(255, 255, 255, 0.8);
+            font-family: inherit;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(37, 117, 252, 0.1);
+            background: white;
+        }
+        
+        /* 表单验证样式 */
+        .form-group input.error,
+        .form-group select.error,
+        .form-group textarea.error {
+            border-color: var(--error-color);
+            box-shadow: 0 0 0 3px rgba(244, 67, 54, 0.1);
+        }
+        
+        .form-group input.success,
+        .form-group select.success,
+        .form-group textarea.success {
+            border-color: var(--success-color);
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+        }
+        
+        .form-group .validation-message {
+            font-size: 13px;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+        }
+        
+        .form-group .validation-message.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .form-group .validation-message.error {
+            color: var(--error-color);
+        }
+        
+        .form-group .validation-message.success {
+            color: var(--success-color);
+        }
+        
+        .form-group .validation-message.info {
+            color: var(--info-color);
+        }
+        
+        .form-group .validation-message::before {
+            font-size: 14px;
+        }
+        
+        .form-group .validation-message.error::before {
+            content: "⚠️";
+        }
+        
+        .form-group .validation-message.success::before {
+            content: "✅";
+        }
+        
+        .form-group .validation-message.info::before {
+            content: "ℹ️";
+        }
+        
+        /* 字符计数器 */
+        .char-counter {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--light-text);
+            margin-top: 5px;
+        }
+        
+        .char-counter.warning {
+            color: var(--warning-color);
+        }
+        
+        .char-counter.error {
+            color: var(--error-color);
+        }
+        
+        /* 实时预览区域 */
+        .preview-section {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: var(--border-radius);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .preview-section h4 {
+            margin: 0 0 10px 0;
+            color: var(--primary-color);
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .preview-content {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            min-height: 60px;
+            white-space: pre-wrap;
+            font-family: inherit;
+        }
+        
+        .form-group textarea {
+            min-height: 140px;
+            resize: vertical;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+            margin-top: 30px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            overflow: auto;
+            backdrop-filter: blur(5px);
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .modal-content {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 800px;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.4s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: var(--light-text);
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+        
+        .close:hover {
+            color: var(--error-color);
+            background: rgba(244, 67, 54, 0.1);
+            transform: rotate(90deg);
+        }
+        
+        .status-message {
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+            animation: slideInRight 0.5s ease-out;
+        }
+        
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .status-message::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 4px;
+        }
+        
+        .status-message.success {
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.1), rgba(76, 175, 80, 0.05));
+            color: var(--success-color);
+            border: 1px solid rgba(76, 175, 80, 0.2);
+        }
+        
+        .status-message.success::before {
+            background: var(--success-color);
+        }
+        
+        .status-message.error {
+            background: linear-gradient(135deg, rgba(244, 67, 54, 0.1), rgba(244, 67, 54, 0.05));
+            color: var(--error-color);
+            border: 1px solid rgba(244, 67, 54, 0.2);
+        }
+        
+        .status-message.error::before {
+            background: var(--error-color);
+        }
+        
+        .status-message.info {
+            background: linear-gradient(135deg, rgba(33, 150, 243, 0.1), rgba(33, 150, 243, 0.05));
+            color: var(--info-color);
+            border: 1px solid rgba(33, 150, 243, 0.2);
+        }
+        
+        .status-message.info::before {
+            background: var(--info-color);
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(37, 117, 252, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary-color);
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--light-text);
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(5px);
+            border-radius: var(--border-radius);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+            opacity: 0.7;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+        
+        .empty-state-text {
+            font-size: 20px;
+            margin-bottom: 25px;
+            color: var(--text-color);
+            font-weight: 500;
+        }
+        
+        /* 添加浮动气泡到body */
+        .bubble {
+            position: fixed;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float 20s infinite ease-in-out;
+            z-index: -1;
+        }
+        
+        /* 添加响应式设计 */
+        @media (max-width: 768px) {
+            .problem-list {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .tabs {
+                flex-wrap: wrap;
+            }
+            
+            .modal-content {
+                width: 95%;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">A</div>
+                    <div class="header-title">网络安全题目管理系统</div>
+                </div>
+            </div>
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">U</div>
+                <div class="user-details">
+                    <div class="user-name">欢迎，<span id="currentUser">用户</span></div>
+                    <div class="user-role" id="userRole">管理员</div>
+                </div>
+                <button class="logout-btn" id="logoutBtn">退出登录</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="status-message" id="statusMessage"></div>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="problems">题目列表</div>
+            <div class="tab" data-tab="create">创建题目</div>
+            <div class="tab" data-tab="submissions">提交记录</div>
+            <div class="tab admin-tab hidden" data-tab="admin">管理员面板</div>
+            <div class="tab admin-tab hidden" data-tab="monitoring">实时监控</div>
+        </div>
+        
+        <div class="tab-content active" id="problems-tab">
+            <div class="problem-list" id="problemList">
+                <!-- 题目卡片将在这里动态生成 -->
+            </div>
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <div class="empty-state-icon">📝</div>
+                <div class="empty-state-text">暂无题目</div>
+                <button class="btn btn-primary" id="createFirstProblem">创建第一道题目</button>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="create-tab">
+            <div class="form-container">
+                <h2>创建新题目</h2>
+                <form id="createProblemForm">
+                    <div class="form-group">
+                        <label for="problemTitle">题目标题</label>
+                        <input type="text" id="problemTitle" required>
+                        <div class="validation-message" id="titleValidation"></div>
+                        <div class="char-counter" id="titleCounter">0 / 100 字符</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="problemDifficulty">难度</label>
+                        <select id="problemDifficulty" required>
+                            <option value="">请选择难度</option>
+                            <option value="easy">简单</option>
+                            <option value="medium">中等</option>
+                            <option value="hard">困难</option>
+                        </select>
+                        <div class="validation-message" id="difficultyValidation"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="problemCategory">题目分类</label>
+                        <select id="problemCategory" required>
+                            <option value="">请选择分类</option>
+                            <option value="web">Web安全</option>
+                            <option value="crypto">密码学</option>
+                            <option value="reversing">逆向工程</option>
+                            <option value="forensics">数字取证</option>
+                            <option value="misc">杂项</option>
+                            <option value="网络安全基础">网络安全基础</option>
+                        </select>
+                        <div class="validation-message" id="categoryValidation"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="problemScore">分值</label>
+                        <input type="number" id="problemScore" min="1" max="100" required>
+                        <div class="validation-message" id="scoreValidation"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="problemDescription">题目描述</label>
+                        <textarea id="problemDescription" required></textarea>
+                        <div class="validation-message" id="descriptionValidation"></div>
+                        <div class="char-counter" id="descriptionCounter">0 / 1000 字符</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="problemInputFormat">输入格式</label>
+                        <textarea id="problemInputFormat" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="problemOutputFormat">输出格式</label>
+                        <textarea id="problemOutputFormat" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="problemSampleInput">样例输入</label>
+                        <textarea id="problemSampleInput"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="problemSampleOutput">样例输出</label>
+                        <textarea id="problemSampleOutput"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="problemAnswer">正确答案</label>
+                        <textarea id="problemAnswer" required></textarea>
+                        <div class="validation-message" id="answerValidation"></div>
+                        <div class="char-counter" id="answerCounter">0 / 500 字符</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="phpFile">PHP文件（可选）</label>
+                        <input type="file" id="phpFile" accept=".php" />
+                        <div id="filePreview" style="margin-top: 10px; display: none;">
+                            <button type="button" id="viewFileBtn" class="btn btn-small">查看文件内容</button>
+                            <button type="button" id="removeFileBtn" class="btn btn-small btn-danger">移除文件</button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="problemHint">提示</label>
+                        <textarea id="problemHint"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="problemTimeLimit">时间限制 (ms)</label>
+                        <input type="number" id="problemTimeLimit" min="1" max="10000" value="1000">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="problemMemoryLimit">内存限制 (MB)</label>
+                        <input type="number" id="problemMemoryLimit" min="1" max="1024" value="256">
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn" id="resetForm">重置</button>
+                        <button type="submit" class="btn btn-success" id="submitProblem">创建题目</button>
+                    </div>
+                </form>
+                
+                <!-- 实时预览区域 -->
+                <div class="preview-section" id="previewSection" style="display: none;">
+                    <h4>📋 题目预览</h4>
+                    <div class="preview-content" id="previewContent">
+                        题目预览将在这里显示...
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="submissions-tab">
+            <div class="problem-list" id="submissionList">
+                <!-- 提交记录将在这里动态生成 -->
+            </div>
+            <div class="empty-state" id="submissionEmptyState" style="display: none;">
+                <div class="empty-state-icon">📋</div>
+                <div class="empty-state-text">暂无提交记录</div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="admin-tab">
+            <div class="admin-panel">
+                <div class="admin-header">
+                    <h2>🛡️ 管理员控制面板</h2>
+                    <p>系统管理功能</p>
+                </div>
+                
+                <div class="admin-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-value" id="totalUsers">-</div>
+                        <div class="stat-label">总用户数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📝</div>
+                        <div class="stat-value" id="totalProblems">-</div>
+                        <div class="stat-label">总题目数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-value" id="totalSubmissions">-</div>
+                        <div class="stat-label">总提交数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-value" id="solvedProblems">-</div>
+                        <div class="stat-label">已解决问题</div>
+                    </div>
+                </div>
+                
+                <div class="admin-tabs">
+                    <div class="admin-tab-btn active" data-admin-tab="users">用户管理</div>
+                    <div class="admin-tab-btn" data-admin-tab="submissions">提交管理</div>
+                    <div class="admin-tab-btn" data-admin-tab="announcements">公告管理</div>
+                    <div class="admin-tab-btn" data-admin-tab="logs">系统日志</div>
+                </div>
+                
+                <div class="admin-content">
+                    <div class="admin-tab-content active" id="admin-users-tab">
+                        <div class="admin-section">
+                            <h3>用户列表</h3>
+                            <div class="user-management-table">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>用户名</th>
+                                            <th>角色</th>
+                                            <th>注册时间</th>
+                                            <th>已解决问题</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="userTableBody">
+                                        <!-- 用户数据将在这里动态生成 -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <div class="admin-section">
+                            <h3>创建新用户</h3>
+                            <form id="createUserForm" class="admin-form">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="newUsername">用户名</label>
+                                        <input type="text" id="newUsername" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="newPassword">密码</label>
+                                        <input type="password" id="newPassword" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="newRole">角色</label>
+                                        <select id="newRole" required>
+                                            <option value="student">学生</option>
+                                            <option value="teacher">教师</option>
+                                            <option value="admin">管理员</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn btn-success">创建用户</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <div class="admin-tab-content" id="admin-submissions-tab">
+                        <div class="admin-section">
+                            <h3>提交记录</h3>
+                            <div class="submission-management-table">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>用户ID</th>
+                                            <th>题目ID</th>
+                                            <th>提交时间</th>
+                                            <th>状态</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="submissionTableBody">
+                                        <!-- 提交数据将在这里动态生成 -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="admin-tab-content" id="admin-announcements-tab">
+                        <div class="admin-section">
+                            <h3>📢 公告管理</h3>
+                            <div class="admin-section-header">
+                                <button class="btn btn-success" id="createAnnouncementBtn">➕ 创建公告</button>
+                                <button class="btn" id="refreshAnnouncementsBtn">🔄 刷新数据</button>
+                            </div>
+                            <div class="announcement-list" id="announcementList">
+                                <!-- 公告列表将在这里动态生成 -->
+                            </div>
+                            <div class="empty-state" id="announcementEmptyState" style="display: none;">
+                                <div class="empty-state-icon">📢</div>
+                                <div class="empty-state-text">暂无公告</div>
+                            </div>
+                        </div>
+                        
+                        <!-- 创建公告表单 -->
+                        <div class="admin-section" id="createAnnouncementSection" style="display: none;">
+                            <h3>创建新公告</h3>
+                            <form id="createAnnouncementForm" class="admin-form">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="announcementTitle">标题</label>
+                                        <input type="text" id="announcementTitle" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="announcementAuthor">作者</label>
+                                        <input type="text" id="announcementAuthor" value="admin" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="announcementContent">内容</label>
+                                    <textarea id="announcementContent" rows="6" required></textarea>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="button" class="btn" id="cancelCreateAnnouncement">取消</button>
+                                    <button type="submit" class="btn btn-success">创建公告</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <div class="admin-tab-content" id="admin-logs-tab">
+                        <div class="admin-section">
+                            <h3>系统日志</h3>
+                            <div class="logs-container" id="logsContainer">
+                                <div class="log-entry">
+                                    <span class="log-time">[2024-01-15 10:30:15]</span>
+                                    <span class="log-level">INFO</span>
+                                    <span class="log-message">系统启动完成</span>
+                                </div>
+                                <div class="log-entry">
+                                    <span class="log-time">[2024-01-15 10:25:42]</span>
+                                    <span class="log-level">DEBUG</span>
+                                    <span class="log-message">管理员登录: admin</span>
+                                </div>
+                                <div class="log-entry">
+                                    <span class="log-time">[2024-01-15 10:20:33]</span>
+                                    <span class="log-level">WARN</span>
+                                    <span class="log-message">检测到异常登录尝试</span>
+                                </div>
+                            </div>
+                            <div class="log-actions">
+                                <button class="btn btn-primary" id="refreshLogs">刷新日志</button>
+                                <button class="btn btn-danger" id="clearLogs">清空日志</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 实时监控标签页内容 -->
+        <div class="tab-content" id="monitoring-tab">
+            <div class="admin-panel">
+                <h2>实时监控系统</h2>
+                <p>监控用户活动，检测异常行为，防止作弊</p>
+                
+                <div class="admin-stats">
+                    <div class="stat-card">
+                        <div class="stat-number" id="activeUsers">0</div>
+                        <div class="stat-label">当前在线用户</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalOperations">0</div>
+                        <div class="stat-label">总操作次数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="alertCount">0</div>
+                        <div class="stat-label">异常告警数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="sqlInjections">0</div>
+                        <div class="stat-label">SQL注入尝试</div>
+                    </div>
+                </div>
+                
+                <div class="admin-tabs">
+                    <div class="admin-tab-btn active" data-admin-tab="realtime">实时活动</div>
+                    <div class="admin-tab-btn" data-admin-tab="logs">操作日志</div>
+                    <div class="admin-tab-btn" data-admin-tab="alerts">异常告警</div>
+                    <div class="admin-tab-btn" data-admin-tab="cross-target">跨靶场检测</div>
+                </div>
+                
+                <!-- 实时活动 -->
+                <div class="admin-tab-content active" id="realtime-tab">
+                    <h3>实时用户活动</h3>
+                    <div id="realTimeUsers" class="logs-container" style="max-height: 500px;">
+                        <div class="log-entry">
+                            <div class="log-timestamp">正在加载实时数据...</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 操作日志 -->
+                <div class="admin-tab-content" id="logs-tab">
+                    <h3>操作日志</h3>
+                    <div class="admin-section">
+                        <div style="margin-bottom: 15px;">
+                            <select id="logLevel" class="form-control">
+                                <option value="all">所有日志</option>
+                                <option value="info">信息</option>
+                                <option value="warning">警告</option>
+                                <option value="error">错误</option>
+                            </select>
+                            <button class="btn btn-primary" onclick="loadLogs()" style="margin-left: 10px;">加载日志</button>
+                        </div>
+                        <div id="systemLogs" class="logs-container" style="max-height: 500px;">
+                            <div class="log-entry">
+                                <div class="log-timestamp">正在加载日志...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 异常告警 -->
+                <div class="admin-tab-content" id="alerts-tab">
+                    <h3>异常告警</h3>
+                    <div id="alertsList" class="logs-container" style="max-height: 500px;">
+                        <div class="log-entry error">
+                            <div class="log-timestamp">正在加载告警...</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 跨靶场检测 -->
+                <div class="admin-tab-content" id="cross-target-tab">
+                    <h3>跨靶场操作检测</h3>
+                    <p>检测用户是否从一个靶场获取flag用于另一个靶场</p>
+                    <div id="crossTargetLog" class="logs-container" style="max-height: 500px;">
+                        <div class="log-entry">
+                            <div class="log-timestamp">正在加载跨靶场检测数据...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- 题目详情模态框 -->
+    <div id="problemModal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="closeModal">&times;</span>
+            <div id="problemDetails">
+                <!-- 题目详情将在这里动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 引入配置文件 -->
+    <script src="config.js"></script>
+
+    <script>
+        // 使用从config.js导入的API基础URL
+        const API_BASE_URL = window.API_BASE_URL;
+        
+        // DOM元素
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const problemList = document.getElementById('problemList');
+        const submissionList = document.getElementById('submissionList');
+        const emptyState = document.getElementById('emptyState');
+        const submissionEmptyState = document.getElementById('submissionEmptyState');
+        const statusMessage = document.getElementById('statusMessage');
+        const problemModal = document.getElementById('problemModal');
+        const problemDetails = document.getElementById('problemDetails');
+        const closeModal = document.getElementById('closeModal');
+        const createProblemForm = document.getElementById('createProblemForm');
+        const currentUserSpan = document.getElementById('currentUser');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const createFirstProblem = document.getElementById('createFirstProblem');
+        const resetForm = document.getElementById('resetForm');
+        
+        // 监控系统DOM元素
+        const activeUsers = document.getElementById('activeUsers');
+        const totalOperations = document.getElementById('totalOperations');
+        const alertCount = document.getElementById('alertCount');
+        const sqlInjections = document.getElementById('sqlInjections');
+        const realTimeUsers = document.getElementById('realTimeUsers');
+        const systemLogs = document.getElementById('systemLogs');
+        const alertsList = document.getElementById('alertsList');
+        const crossTargetLog = document.getElementById('crossTargetLog');
+        
+        // 当前用户信息
+        let currentUser = null;
+        
+        // 题目数据
+        let problems = [];
+        
+        // 提交记录数据
+        let submissions = [];
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuth();
+            loadProblems();
+            initFormValidation();
+            
+            // 检查当前是否显示监控标签，如果是则加载监控数据
+            const activeTab = document.querySelector('.tab.active');
+            if (activeTab && activeTab.getAttribute('data-tab') === 'monitoring') {
+                loadMonitoringData();
+                // 每30秒自动刷新监控数据
+                setInterval(loadMonitoringData, 30000);
+            }
+        });
+        
+        // 检查用户认证状态
+        function checkAuth() {
+            const token = sessionStorage.getItem('acm_token');
+            const userStr = sessionStorage.getItem('acm_user');
+            
+            if (!token || !userStr) {
+                window.location.href = 'login_system.html';
+                return;
+            }
+            
+            try {
+                currentUser = JSON.parse(userStr);
+                currentUserSpan.textContent = currentUser.username;
+                
+                // 设置用户头像
+                const userAvatar = document.getElementById('userAvatar');
+                userAvatar.textContent = currentUser.username.charAt(0).toUpperCase();
+                
+                // 设置用户角色
+                const userRole = document.getElementById('userRole');
+                userRole.textContent = currentUser.role === 'admin' ? '管理员' : '学生';
+                
+                // 控制管理员功能的显示/隐藏
+                const adminElements = document.querySelectorAll('.admin-tab, .admin-section, .admin-panel, .admin-header, .admin-form, .admin-stats, .admin-tabs, .admin-content, .admin-tab-content, .admin-tab-btn');
+                adminElements.forEach(element => {
+                    if (currentUser.role === 'admin') {
+                        element.classList.remove('hidden');
+                    } else {
+                        element.classList.add('hidden');
+                    }
+                });
+            } catch (error) {
+                console.error('解析用户数据失败:', error);
+                logout();
+            }
+        }
+        
+        // 退出登录
+        function logout() {
+            sessionStorage.removeItem('acm_token');
+            sessionStorage.removeItem('acm_user');
+            window.location.href = 'login_system.html';
+        }
+        
+        // 显示状态消息
+        function showStatusMessage(message, type = 'info') {
+            statusMessage.textContent = message;
+            statusMessage.className = `status-message ${type}`;
+            statusMessage.style.display = 'block';
+            
+            // 添加动画效果
+            statusMessage.style.animation = 'none';
+            setTimeout(() => {
+                statusMessage.style.animation = 'slideInRight 0.5s ease-out';
+            }, 10);
+            
+            // 3秒后自动隐藏
+            setTimeout(() => {
+                statusMessage.style.animation = 'fadeOut 0.5s ease-out forwards';
+                setTimeout(() => {
+                    statusMessage.style.display = 'none';
+                }, 500);
+            }, 3000);
+        }
+        
+        // 标签切换
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabId = tab.getAttribute('data-tab');
+                
+                // 更新标签状态
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                // 更新内容显示
+                tabContents.forEach(content => {
+                    content.classList.remove('active');
+                });
+                document.getElementById(`${tabId}-tab`).classList.add('active');
+                
+                // 添加切换动画
+                const activeTabContent = document.getElementById(`${tabId}-tab`);
+                activeTabContent.style.animation = 'none';
+                setTimeout(() => {
+                    activeTabContent.style.animation = 'fadeInContent 0.5s ease-out';
+                }, 10);
+                
+                // 如果切换到监控标签，加载监控数据
+                if (tabId === 'monitoring') {
+                    loadMonitoringData();
+                    // 每30秒自动刷新监控数据
+                    setInterval(loadMonitoringData, 30000);
+                }
+            });
+        });
+        
+        // 监控页面内部子标签切换
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('admin-tab-btn')) {
+                const tabId = e.target.getAttribute('data-admin-tab');
+                const adminTabs = document.querySelectorAll('.admin-tab-btn');
+                const adminTabContents = document.querySelectorAll('.admin-tab-content');
+                
+                // 更新子标签状态
+                adminTabs.forEach(t => t.classList.remove('active'));
+                e.target.classList.add('active');
+                
+                // 更新子标签内容显示
+                adminTabContents.forEach(content => {
+                    content.classList.remove('active');
+                });
+                document.getElementById(`${tabId}-tab`).classList.add('active');
+            }
+        });
+        
+        // 加载题目列表
+        async function loadProblems() {
+            const token = sessionStorage.getItem('acm_token');
+            const response = await fetch(`${API_BASE_URL}/problems`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            
+            if (response.ok) {
+                const result = await response.json();
+                // 处理多种API返回格式
+                if (result.success && result.data && result.data.problems) {
+                    // 格式1: { success: true, data: { problems: [problems] } }
+                    problems = result.data.problems;
+                } else if (Array.isArray(result)) {
+                    // 格式2: [problems] (当前API返回格式)
+                    problems = result;
+                } else {
+                    // 其他格式
+                    problems = [];
+                }
+                renderProblems();
+            } else {
+                problems = [];
+                renderProblems();
+                showStatusMessage('加载题目失败', 'error');
+            }
+        }
+        
+        // 渲染题目列表
+        function renderProblems() {
+            if (problems.length === 0) {
+                problemList.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            problemList.style.display = 'grid';
+            emptyState.style.display = 'none';
+            
+            problemList.innerHTML = '';
+            
+            problems.forEach((problem, index) => {
+                const problemCard = document.createElement('div');
+                problemCard.className = 'problem-card';
+                
+                // 添加延迟动画效果
+                problemCard.style.animation = 'none';
+                setTimeout(() => {
+                    problemCard.style.animation = `fadeInUp 0.5s ease-out ${index * 0.1}s forwards`;
+                }, 10);
+                
+                const difficultyClass = `difficulty-${problem.difficulty}`;
+                const difficultyText = problem.difficulty === 'easy' ? '简单' : 
+                                      problem.difficulty === 'medium' ? '中等' : '困难';
+                
+                problemCard.innerHTML = `
+                    <div class="problem-header">
+                        <div class="problem-id">#${problem.id}</div>
+                        <div class="problem-difficulty ${difficultyClass}">${difficultyText}</div>
+                    </div>
+                    <div class="problem-title">${problem.title}</div>
+                    <div class="problem-score"><i class="icon-trophy"></i> ${problem.score} 分</div>
+                    ${problem.phpFile ? '<div class="problem-file"><i class="icon-file"></i> 包含PHP文件</div>' : ''}
+                    <div class="problem-description">${problem.description}</div>
+                    <div class="problem-actions">
+                        <button class="btn btn-primary view-problem" data-id="${problem.id}">查看详情</button>
+                        <button class="btn btn-danger delete-problem" data-id="${problem.id}">删除</button>
+                    </div>
+                `;
+                
+                problemList.appendChild(problemCard);
+            });
+            
+            // 添加事件监听器
+            document.querySelectorAll('.view-problem').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const problemId = e.target.getAttribute('data-id');
+                    viewProblem(problemId);
+                });
+            });
+            
+            document.querySelectorAll('.delete-problem').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const problemId = e.target.getAttribute('data-id');
+                    deleteProblem(problemId);
+                });
+            });
+        }
+        
+        // 查看题目详情
+        function viewProblem(problemId) {
+            const problem = problems.find(p => p.id === problemId);
+            if (!problem) return;
+            
+            const difficultyText = problem.difficulty === 'easy' ? '简单' : 
+                                  problem.difficulty === 'medium' ? '中等' : '困难';
+            
+            const difficultyClass = `difficulty-${problem.difficulty}`;
+            
+            problemDetails.innerHTML = `
+                <div class="problem-detail-header">
+                    <h2>${problem.title}</h2>
+                    <div class="problem-meta">
+                        <span class="problem-id-detail">#${problem.id}</span>
+                        <span class="problem-difficulty ${difficultyClass}">${difficultyText}</span>
+                        <span class="problem-score-detail"><i class="icon-trophy"></i> ${problem.score} 分</span>
+                    </div>
+                </div>
+                <div class="problem-section">
+                    <h3><i class="icon-description"></i> 题目描述</h3>
+                    <p>${problem.description}</p>
+                </div>
+                <div class="problem-section">
+                    <h3><i class="icon-input"></i> 输入格式</h3>
+                    <p>${problem.input}</p>
+                </div>
+                <div class="problem-section">
+                    <h3><i class="icon-output"></i> 输出格式</h3>
+                    <p>${problem.output}</p>
+                </div>
+                ${problem.sample ? `
+                <div class="problem-section">
+                    <h3><i class="icon-sample"></i> 样例</h3>
+                    <div class="sample-content">${problem.sample}</div>
+                </div>
+                ` : ''}
+                ${problem.hint ? `
+                <div class="problem-section">
+                    <h3><i class="icon-lightbulb"></i> 提示</h3>
+                    <p>${problem.hint}</p>
+                </div>
+                ` : ''}
+                <div class="problem-section">
+                    <h3><i class="icon-clock"></i> 限制条件</h3>
+                    <div class="constraints">
+                        <div class="constraint-item">
+                            <i class="icon-time"></i>
+                            <span>时间限制: ${problem.timeLimit}ms</span>
+                        </div>
+                        <div class="constraint-item">
+                            <i class="icon-memory"></i>
+                            <span>内存限制: ${problem.memoryLimit}MB</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="problem-section">
+                    <h3><i class="icon-check"></i> 正确答案</h3>
+                    <div class="answer-box">${problem.answer}</div>
+                </div>
+                ${problem.phpFile ? `
+                <div class="problem-section">
+                    <h3><i class="icon-file"></i> PHP文件</h3>
+                    <div class="file-info">
+                        <p><strong>文件名:</strong> ${problem.phpFile.originalName}</p>
+                        <p><strong>文件大小:</strong> ${(problem.phpFile.size / 1024).toFixed(2)} KB</p>
+                        <button class="btn btn-small" id="viewPhpFileBtn">查看文件内容</button>
+                    </div>
+                </div>
+                ` : ''}
+            `;
+            
+            // 如果有PHP文件，添加查看文件内容的事件监听器
+            if (problem.phpFile) {
+                document.getElementById('viewPhpFileBtn').addEventListener('click', async function() {
+                    // 支持多种token存储位置，增加兼容性
+                    const token = localStorage.getItem('acm_token') || 
+                                 sessionStorage.getItem('acm_token') || 
+                                 localStorage.getItem('authToken') ||
+                                 localStorage.getItem('token') ||
+                                 sessionStorage.getItem('authToken') ||
+                                 sessionStorage.getItem('token');
+                    const response = await fetch(`${API_BASE_URL}/php-file/${problem.phpFile.filename}`, {
+                        headers: {
+                            'Authorization': `Bearer ${token}`
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        // 创建模态框显示文件内容
+                        const modal = document.createElement('div');
+                        modal.className = 'modal';
+                        modal.style.display = 'block';
+                        modal.innerHTML = `
+                            <div class="modal-content" style="max-width: 80%; max-height: 80%; overflow: auto;">
+                                <span class="close">&times;</span>
+                                <h2>PHP文件内容: ${problem.phpFile.originalName}</h2>
+                                <pre style="background-color: #f5f5f5; padding: 15px; border-radius: 5px; overflow: auto; white-space: pre-wrap;">${data.content}</pre>
+                            </div>
+                        `;
+                        
+                        document.body.appendChild(modal);
+                        
+                        // 添加关闭事件
+                        modal.querySelector('.close').addEventListener('click', () => {
+                            document.body.removeChild(modal);
+                        });
+                        
+                        modal.addEventListener('click', (e) => {
+                            if (e.target === modal) {
+                                document.body.removeChild(modal);
+                            }
+                        });
+                    } else {
+                        const data = await response.json();
+                        showStatusMessage(data.error || '无法读取文件内容', 'error');
+                    }
+                });
+            }
+            
+            problemModal.style.display = 'block';
+        }
+        
+        // 删除题目
+        async function deleteProblem(problemId) {
+            if (!confirm('确定要删除这道题目吗？')) return;
+            
+            // 支持多种token存储位置，增加兼容性
+            const token = localStorage.getItem('acm_token') || 
+                         sessionStorage.getItem('acm_token') || 
+                         localStorage.getItem('authToken') ||
+                         localStorage.getItem('token') ||
+                         sessionStorage.getItem('authToken') ||
+                         sessionStorage.getItem('token');
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/problems/${problemId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        confirmDelete: true
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showStatusMessage(data.message || '题目删除成功', 'success');
+                    loadProblems(); // 重新加载题目列表
+                } else {
+                    showStatusMessage(data.error || data.message || '删除题目失败', 'error');
+                }
+            } catch (error) {
+                console.error('删除题目失败:', error);
+                showStatusMessage('删除题目失败：网络错误', 'error');
+            }
+        }
+        
+        // 加载提交记录
+        async function loadSubmissions() {
+            const token = sessionStorage.getItem('acm_token');
+            const response = await fetch(`${API_BASE_URL}/submissions`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            
+            if (response.ok) {
+                const result = await response.json();
+                if (result.success && result.data.submissions) {
+                    submissions = result.data.submissions; // 从嵌套结构中提取数组
+                    renderSubmissions();
+                } else {
+                    submissions = [];
+                    renderSubmissions();
+                }
+            } else {
+                submissions = [];
+                renderSubmissions();
+                showStatusMessage('加载提交记录失败', 'error');
+            }
+        }
+        
+        // 渲染提交记录
+        function renderSubmissions() {
+            if (submissions.length === 0) {
+                submissionList.style.display = 'none';
+                submissionEmptyState.style.display = 'block';
+                return;
+            }
+            
+            submissionList.style.display = 'grid';
+            submissionEmptyState.style.display = 'none';
+            
+            submissionList.innerHTML = '';
+            
+            submissions.forEach((submission, index) => {
+                const submissionCard = document.createElement('div');
+                submissionCard.className = 'problem-card';
+                
+                // 添加延迟动画效果
+                submissionCard.style.animation = 'none';
+                setTimeout(() => {
+                    submissionCard.style.animation = `fadeInUp 0.5s ease-out ${index * 0.1}s forwards`;
+                }, 10);
+                
+                const statusClass = submission.status === 'correct' ? 'success' : 'error';
+                const statusText = submission.status === 'correct' ? '正确' : '错误';
+                
+                submissionCard.innerHTML = `
+                    <div class="problem-header">
+                        <div class="problem-id">#${submission.problemId}</div>
+                        <div class="problem-difficulty ${statusClass}">${statusText}</div>
+                    </div>
+                    <div class="problem-title"><i class="icon-user"></i> ${submission.username}</div>
+                    <div class="problem-score"><i class="icon-clock"></i> ${new Date(submission.submissionTime).toLocaleString()}</div>
+                    <div class="problem-description"><i class="icon-answer"></i> ${submission.answer}</div>
+                    <div class="problem-actions">
+                        <button class="btn btn-primary view-submission" data-id="${submission.id}">查看详情</button>
+                    </div>
+                `;
+                
+                submissionList.appendChild(submissionCard);
+            });
+            
+            // 添加事件监听器
+            document.querySelectorAll('.view-submission').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const submissionId = e.target.getAttribute('data-id');
+                    viewSubmission(submissionId);
+                });
+            });
+        }
+        
+        // 查看提交详情
+        function viewSubmission(submissionId) {
+            const submission = submissions.find(s => s.id === submissionId);
+            if (!submission) return;
+            
+            const problem = problems.find(p => p.id === submission.problemId);
+            const problemTitle = problem ? problem.title : '未知题目';
+            
+            const statusText = submission.status === 'correct' ? '正确' : '错误';
+            const statusClass = submission.status === 'correct' ? 'success' : 'error';
+            
+            problemDetails.innerHTML = `
+                <div class="problem-detail-header">
+                    <h2>提交详情</h2>
+                    <div class="problem-meta">
+                        <span class="problem-id-detail">#${submission.id}</span>
+                        <span class="problem-difficulty ${statusClass}">${statusText}</span>
+                    </div>
+                </div>
+                <div class="problem-section">
+                    <h3><i class="icon-info"></i> 基本信息</h3>
+                    <div class="submission-info">
+                        <div class="info-item">
+                            <span class="info-label">题目ID:</span>
+                            <span class="info-value">#${submission.problemId}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">题目名称:</span>
+                            <span class="info-value">${problemTitle}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">提交者:</span>
+                            <span class="info-value"><i class="icon-user"></i> ${submission.username}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">提交时间:</span>
+                            <span class="info-value"><i class="icon-clock"></i> ${new Date(submission.submissionTime).toLocaleString()}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="problem-section">
+                    <h3><i class="icon-answer"></i> 提交答案</h3>
+                    <div class="answer-box">${submission.answer}</div>
+                </div>
+                <div class="problem-section">
+                    <h3><i class="icon-check"></i> 提交状态</h3>
+                    <div class="status-box ${statusClass}">${statusText}</div>
+                </div>
+            `;
+            
+            problemModal.style.display = 'block';
+        }
+        
+        // 创建题目表单提交
+        createProblemForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // 验证表单
+            if (!validateForm()) {
+                showStatusMessage('请检查表单填写是否正确', 'error');
+                return;
+            }
+            
+            // 获取表单数据
+            const formData = new FormData();
+            
+            // 添加文本字段
+            formData.append('title', document.getElementById('problemTitle').value);
+            formData.append('difficulty', document.getElementById('problemDifficulty').value);
+            formData.append('category', document.getElementById('problemCategory').value);
+            formData.append('score', document.getElementById('problemScore').value);
+            formData.append('description', document.getElementById('problemDescription').value);
+            formData.append('input', document.getElementById('problemInputFormat').value);
+            formData.append('output', document.getElementById('problemOutputFormat').value);
+            
+            // 将样例输入和输出合并为sample字段
+            const sampleInput = document.getElementById('problemSampleInput').value;
+            const sampleOutput = document.getElementById('problemSampleOutput').value;
+            let sampleText = '';
+            if (sampleInput) sampleText += `输入样例：\n${sampleInput}\n\n`;
+            if (sampleOutput) sampleText += `输出样例：\n${sampleOutput}`;
+            formData.append('sample', sampleText);
+            formData.append('answer', document.getElementById('problemAnswer').value);
+            formData.append('hint', document.getElementById('problemHint').value);
+            formData.append('timeLimit', document.getElementById('problemTimeLimit').value);
+            formData.append('memoryLimit', document.getElementById('problemMemoryLimit').value);
+            
+            // 添加PHP文件（如果有）
+            const phpFileInput = document.getElementById('phpFile');
+            if (phpFileInput.files.length > 0) {
+                formData.append('phpFile', phpFileInput.files[0]);
+            }
+            
+            // 支持多种token存储位置，增加兼容性
+            const token = localStorage.getItem('acm_token') || 
+                         sessionStorage.getItem('acm_token') || 
+                         localStorage.getItem('authToken') ||
+                         localStorage.getItem('token') ||
+                         sessionStorage.getItem('authToken') ||
+                         sessionStorage.getItem('token');
+            const response = await fetch(`${API_BASE_URL}/problems`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                    // 不设置Content-Type，让浏览器自动设置multipart/form-data边界
+                },
+                body: formData
+            });
+            
+            if (response.ok) {
+                showStatusMessage('题目创建成功', 'success');
+                createProblemForm.reset();
+                document.getElementById('filePreview').style.display = 'none';
+                loadProblems(); // 重新加载题目列表
+                
+                // 切换到题目列表标签
+                document.querySelector('[data-tab="problems"]').click();
+            } else {
+                const data = await response.json();
+                showStatusMessage(data.error || '创建题目失败', 'error');
+            }
+        });
+        
+        // PHP文件选择处理
+        document.getElementById('phpFile').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            const filePreview = document.getElementById('filePreview');
+            
+            if (file) {
+                // 检查文件类型
+                if (!file.name.endsWith('.php')) {
+                    showStatusMessage('请选择PHP文件', 'error');
+                    e.target.value = '';
+                    filePreview.style.display = 'none';
+                    return;
+                }
+                
+                // 检查文件大小（5MB限制）
+                if (file.size > 5 * 1024 * 1024) {
+                    showStatusMessage('文件大小不能超过5MB', 'error');
+                    e.target.value = '';
+                    filePreview.style.display = 'none';
+                    return;
+                }
+                
+                filePreview.style.display = 'block';
+            } else {
+                filePreview.style.display = 'none';
+            }
+        });
+        
+        // 查看文件内容按钮
+        document.getElementById('viewFileBtn').addEventListener('click', async function() {
+            const fileInput = document.getElementById('phpFile');
+            if (fileInput.files.length === 0) {
+                showStatusMessage('请先选择文件', 'error');
+                return;
+            }
+            
+            const file = fileInput.files[0];
+            
+            // 创建FileReader来读取文件内容
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                const content = e.target.result;
+                
+                // 创建模态框显示文件内容
+                const modal = document.createElement('div');
+                modal.className = 'modal';
+                modal.style.display = 'block';
+                modal.innerHTML = `
+                    <div class="modal-content" style="max-width: 80%; max-height: 80%; overflow: auto;">
+                        <span class="close">&times;</span>
+                        <h2>PHP文件内容: ${file.name}</h2>
+                        <pre style="background-color: #f5f5f5; padding: 15px; border-radius: 5px; overflow: auto; white-space: pre-wrap;">${content}</pre>
+                    </div>
+                `;
+                
+                document.body.appendChild(modal);
+                
+                // 添加关闭事件
+                modal.querySelector('.close').addEventListener('click', () => {
+                    document.body.removeChild(modal);
+                });
+                
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        document.body.removeChild(modal);
+                    }
+                });
+            };
+            
+            reader.readAsText(file);
+        });
+        
+        // 移除文件按钮
+        document.getElementById('removeFileBtn').addEventListener('click', function() {
+            document.getElementById('phpFile').value = '';
+            document.getElementById('filePreview').style.display = 'none';
+        });
+        
+        // 重置表单
+        resetForm.addEventListener('click', () => {
+            createProblemForm.reset();
+        });
+        
+        // 创建第一道题目按钮
+        createFirstProblem.addEventListener('click', () => {
+            document.querySelector('[data-tab="create"]').click();
+        });
+        
+        // 关闭模态框
+        closeModal.addEventListener('click', () => {
+            problemModal.style.display = 'none';
+        });
+        
+        // 点击模态框外部关闭
+        window.addEventListener('click', (e) => {
+            if (e.target === problemModal) {
+                problemModal.style.display = 'none';
+            }
+        });
+        
+        // 表单验证和实时预览功能
+        function initFormValidation() {
+            // 获取表单元素
+            const titleInput = document.getElementById('problemTitle');
+            const scoreInput = document.getElementById('problemScore');
+            const difficultySelect = document.getElementById('problemDifficulty');
+            const categorySelect = document.getElementById('problemCategory');
+            const descriptionTextarea = document.getElementById('problemDescription');
+            const answerTextarea = document.getElementById('problemAnswer');
+            
+            // 题目标题验证
+            titleInput.addEventListener('input', function() {
+                validateTitle(this.value);
+                updateCharCounter('titleCounter', this.value.length, 100);
+                updatePreview();
+            });
+            
+            // 分值验证
+            scoreInput.addEventListener('input', function() {
+                validateScore(this.value);
+                updatePreview();
+            });
+            
+            // 难度选择验证
+            difficultySelect.addEventListener('change', function() {
+                validateDifficulty(this.value);
+                updatePreview();
+            });
+            
+            // 分类选择验证
+            categorySelect.addEventListener('change', function() {
+                validateCategory(this.value);
+                updatePreview();
+            });
+            
+            // 题目描述验证
+            descriptionTextarea.addEventListener('input', function() {
+                validateDescription(this.value);
+                updateCharCounter('descriptionCounter', this.value.length, 1000);
+                updatePreview();
+            });
+            
+            // 正确答案验证
+            answerTextarea.addEventListener('input', function() {
+                validateAnswer(this.value);
+                updateCharCounter('answerCounter', this.value.length, 500);
+                updatePreview();
+            });
+            
+            // 初始化验证
+            validateTitle(titleInput.value);
+            validateScore(scoreInput.value);
+            validateDifficulty(difficultySelect.value);
+            validateCategory(categorySelect.value);
+            validateDescription(descriptionTextarea.value);
+            validateAnswer(answerTextarea.value);
+        }
+        
+        // 验证题目标题
+        function validateTitle(title) {
+            const titleInput = document.getElementById('problemTitle');
+            const titleValidation = document.getElementById('titleValidation');
+            
+            if (!title || title.trim() === '') {
+                showValidationMessage(titleInput, titleValidation, 'error', '题目标题不能为空');
+                return false;
+            } else if (title.length < 3) {
+                showValidationMessage(titleInput, titleValidation, 'error', '题目标题至少需要3个字符');
+                return false;
+            } else if (title.length > 100) {
+                showValidationMessage(titleInput, titleValidation, 'error', '题目标题不能超过100个字符');
+                return false;
+            } else {
+                showValidationMessage(titleInput, titleValidation, 'success', '题目标题格式正确');
+                return true;
+            }
+        }
+        
+        // 验证分值
+        function validateScore(score) {
+            const scoreInput = document.getElementById('problemScore');
+            const scoreValidation = document.getElementById('scoreValidation');
+            
+            if (!score || score.trim() === '') {
+                showValidationMessage(scoreInput, scoreValidation, 'error', '分值不能为空');
+                return false;
+            } else if (isNaN(score) || score < 1) {
+                showValidationMessage(scoreInput, scoreValidation, 'error', '分值必须是大于0的数字');
+                return false;
+            } else if (score > 100) {
+                showValidationMessage(scoreInput, scoreValidation, 'error', '分值不能超过100');
+                return false;
+            } else {
+                showValidationMessage(scoreInput, scoreValidation, 'success', '分值设置合理');
+                return true;
+            }
+        }
+        
+        // 验证难度
+        function validateDifficulty(difficulty) {
+            const difficultySelect = document.getElementById('problemDifficulty');
+            const difficultyValidation = document.getElementById('difficultyValidation');
+            
+            if (!difficulty || difficulty === '') {
+                showValidationMessage(difficultySelect, difficultyValidation, 'error', '请选择题目难度');
+                return false;
+            } else {
+                const difficultyText = difficultySelect.options[difficultySelect.selectedIndex].text;
+                showValidationMessage(difficultySelect, difficultyValidation, 'success', `已选择难度: ${difficultyText}`);
+                return true;
+            }
+        }
+        
+        // 验证分类
+        function validateCategory(category) {
+            const categorySelect = document.getElementById('problemCategory');
+            const categoryValidation = document.getElementById('categoryValidation');
+            
+            if (!category || category === '') {
+                showValidationMessage(categorySelect, categoryValidation, 'error', '请选择题目分类');
+                return false;
+            } else {
+                const categoryText = categorySelect.options[categorySelect.selectedIndex].text;
+                showValidationMessage(categorySelect, categoryValidation, 'success', `已选择分类: ${categoryText}`);
+                return true;
+            }
+        }
+        
+        // 验证题目描述
+        function validateDescription(description) {
+            const descriptionTextarea = document.getElementById('problemDescription');
+            const descriptionValidation = document.getElementById('descriptionValidation');
+            
+            if (!description || description.trim() === '') {
+                showValidationMessage(descriptionTextarea, descriptionValidation, 'error', '题目描述不能为空');
+                return false;
+            } else if (description.length < 10) {
+                showValidationMessage(descriptionTextarea, descriptionValidation, 'error', '题目描述至少需要10个字符');
+                return false;
+            } else if (description.length > 1000) {
+                showValidationMessage(descriptionTextarea, descriptionValidation, 'error', '题目描述不能超过1000个字符');
+                return false;
+            } else {
+                showValidationMessage(descriptionTextarea, descriptionValidation, 'success', '题目描述格式正确');
+                return true;
+            }
+        }
+        
+        // 验证正确答案
+        function validateAnswer(answer) {
+            const answerTextarea = document.getElementById('problemAnswer');
+            const answerValidation = document.getElementById('answerValidation');
+            
+            if (!answer || answer.trim() === '') {
+                showValidationMessage(answerTextarea, answerValidation, 'error', '正确答案不能为空');
+                return false;
+            } else if (answer.length < 1) {
+                showValidationMessage(answerTextarea, answerValidation, 'error', '正确答案至少需要1个字符');
+                return false;
+            } else if (answer.length > 500) {
+                showValidationMessage(answerTextarea, answerValidation, 'error', '正确答案不能超过500个字符');
+                return false;
+            } else {
+                showValidationMessage(answerTextarea, answerValidation, 'success', '正确答案格式正确');
+                return true;
+            }
+        }
+        
+        // 显示验证消息
+        function showValidationMessage(inputElement, messageElement, type, message) {
+            // 移除所有状态类
+            inputElement.classList.remove('error', 'success');
+            messageElement.classList.remove('error', 'success', 'info', 'show');
+            
+            // 添加新状态类
+            inputElement.classList.add(type);
+            messageElement.classList.add(type, 'show');
+            messageElement.textContent = message;
+        }
+        
+        // 更新字符计数器
+        function updateCharCounter(counterId, currentLength, maxLength) {
+            const counter = document.getElementById(counterId);
+            counter.textContent = `${currentLength} / ${maxLength} 字符`;
+            
+            // 移除所有状态类
+            counter.classList.remove('warning', 'error');
+            
+            // 根据字符数添加状态类
+            const percentage = (currentLength / maxLength) * 100;
+            if (percentage >= 90) {
+                counter.classList.add('error');
+            } else if (percentage >= 70) {
+                counter.classList.add('warning');
+            }
+        }
+        
+        // 更新预览
+        function updatePreview() {
+            const title = document.getElementById('problemTitle').value;
+            const score = document.getElementById('problemScore').value;
+            const difficulty = document.getElementById('problemDifficulty').value;
+            const category = document.getElementById('problemCategory').value;
+            const description = document.getElementById('problemDescription').value;
+            const answer = document.getElementById('problemAnswer').value;
+            
+            // 如果任何字段有内容，显示预览区域
+            const previewSection = document.getElementById('previewSection');
+            const hasContent = title || score || difficulty || category || description || answer;
+            
+            if (hasContent) {
+                previewSection.style.display = 'block';
+                
+                // 获取难度文本
+                const difficultySelect = document.getElementById('problemDifficulty');
+                const difficultyText = difficultySelect.options[difficultySelect.selectedIndex].text;
+                
+                // 获取分类文本
+                const categorySelect = document.getElementById('problemCategory');
+                const categoryText = categorySelect.options[categorySelect.selectedIndex].text;
+                
+                // 构建预览内容
+                let previewContent = '';
+                
+                if (title) {
+                    previewContent += `**题目标题**: ${title}\n\n`;
+                }
+                
+                if (difficulty) {
+                    previewContent += `**难度**: ${difficultyText}\n\n`;
+                }
+                
+                if (category) {
+                    previewContent += `**分类**: ${categoryText}\n\n`;
+                }
+                
+                if (score) {
+                    previewContent += `**分值**: ${score}分\n\n`;
+                }
+                
+                if (description) {
+                    previewContent += `**题目描述**:\n${description}\n\n`;
+                }
+                
+                if (answer) {
+                    previewContent += `**正确答案**:\n${answer}`;
+                }
+                
+                document.getElementById('previewContent').textContent = previewContent || '题目预览将在这里显示...';
+            } else {
+                previewSection.style.display = 'none';
+            }
+        }
+        
+        // 验证整个表单
+        function validateForm() {
+            const title = document.getElementById('problemTitle').value;
+            const score = document.getElementById('problemScore').value;
+            const difficulty = document.getElementById('problemDifficulty').value;
+            const category = document.getElementById('problemCategory').value;
+            const description = document.getElementById('problemDescription').value;
+            const answer = document.getElementById('problemAnswer').value;
+            
+            const isTitleValid = validateTitle(title);
+            const isScoreValid = validateScore(score);
+            const isDifficultyValid = validateDifficulty(difficulty);
+            const isCategoryValid = validateCategory(category);
+            const isDescriptionValid = validateDescription(description);
+            const isAnswerValid = validateAnswer(answer);
+            
+            return isTitleValid && isScoreValid && isDifficultyValid && isCategoryValid && isDescriptionValid && isAnswerValid;
+        }
+
+        // 退出登录按钮
+        logoutBtn.addEventListener('click', logout);
+        
+        // ===== 管理员面板功能 =====
+        
+        // 管理员面板标签切换
+        const adminTabBtns = document.querySelectorAll('.admin-tab-btn');
+        const adminTabContents = document.querySelectorAll('.admin-tab-content');
+        
+        adminTabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const adminTabId = btn.getAttribute('data-admin-tab');
+                
+                // 更新按钮状态
+                adminTabBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                // 更新内容显示
+                adminTabContents.forEach(content => {
+                    content.classList.remove('active');
+                });
+                document.getElementById(`admin-${adminTabId}-tab`).classList.add('active');
+                
+                // 根据标签加载相应数据
+                if (adminTabId === 'users') {
+                    loadAdminUsers();
+                } else if (adminTabId === 'submissions') {
+                    loadAdminSubmissions();
+                } else if (adminTabId === 'logs') {
+                    loadAdminLogs();
+                }
+            });
+        });
+        
+        // 加载管理员统计数据
+        async function loadAdminStats() {
+            if (currentUser.role !== 'admin') return;
+            
+            try {
+                const token = sessionStorage.getItem('acm_token');
+                const response = await fetch(`${API_BASE_URL}/admin/statistics`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.success) {
+                        const stats = result.data;
+                        document.getElementById('totalUsers').textContent = stats.totalUsers || 0;
+                        document.getElementById('totalProblems').textContent = stats.totalProblems || 0;
+                        document.getElementById('totalSubmissions').textContent = stats.totalSubmissions || 0;
+                        document.getElementById('solvedProblems').textContent = stats.solvedProblems || 0;
+                    }
+                }
+            } catch (error) {
+                console.error('加载统计数据失败:', error);
+            }
+        }
+        
+        // 加载管理员用户列表
+        async function loadAdminUsers() {
+            if (currentUser.role !== 'admin') return;
+            
+            try {
+                const token = sessionStorage.getItem('acm_token');
+                const response = await fetch(`${API_BASE_URL}/admin/users`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.success) {
+                        renderAdminUsers(result.data.users || []);
+                    }
+                } else {
+                    showStatusMessage('加载用户列表失败', 'error');
+                }
+            } catch (error) {
+                console.error('加载用户列表失败:', error);
+                showStatusMessage('加载用户列表失败', 'error');
+            }
+        }
+        
+        // 渲染管理员用户列表
+        function renderAdminUsers(users) {
+            const tbody = document.getElementById('userTableBody');
+            tbody.innerHTML = '';
+            
+            users.forEach(user => {
+                const row = document.createElement('tr');
+                const roleText = user.role === 'admin' ? '管理员' : 
+                                user.role === 'teacher' ? '教师' : '学生';
+                const roleClass = user.role === 'admin' ? 'role-admin' : 
+                                user.role === 'teacher' ? 'role-teacher' : 'role-student';
+                
+                row.innerHTML = `
+                    <td>${user.id}</td>
+                    <td>${user.username}</td>
+                    <td><span class="role-badge ${roleClass}">${roleText}</span></td>
+                    <td>${new Date(user.createdAt).toLocaleString()}</td>
+                    <td>${user.solvedProblems ? user.solvedProblems.length : 0}</td>
+                    <td>
+                        <button class="btn btn-small btn-primary change-role-btn" data-user-id="${user.id}" data-current-role="${user.role}">修改角色</button>
+                        <button class="btn btn-small btn-danger delete-user-btn" data-user-id="${user.id}">删除</button>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+            
+            // 添加事件监听器
+            document.querySelectorAll('.change-role-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const userId = e.target.getAttribute('data-user-id');
+                    const currentRole = e.target.getAttribute('data-current-role');
+                    changeUserRole(userId, currentRole);
+                });
+            });
+            
+            document.querySelectorAll('.delete-user-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const userId = e.target.getAttribute('data-user-id');
+                    deleteUser(userId);
+                });
+            });
+        }
+        
+        // 修改用户角色
+        async function changeUserRole(userId, currentRole) {
+            const newRole = prompt('请输入新角色 (admin/teacher/student):', currentRole);
+            if (!newRole || !['admin', 'teacher', 'student'].includes(newRole)) {
+                showStatusMessage('无效的角色', 'error');
+                return;
+            }
+            
+            try {
+                const token = sessionStorage.getItem('acm_token');
+                const response = await fetch(`${API_BASE_URL}/admin/users/${userId}/role`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ role: newRole })
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.success) {
+                        showStatusMessage('角色修改成功', 'success');
+                        loadAdminUsers();
+                    } else {
+                        showStatusMessage('角色修改失败', 'error');
+                    }
+                }
+            } catch (error) {
+                console.error('修改角色失败:', error);
+                showStatusMessage('修改角色失败', 'error');
+            }
+        }
+        
+        // 删除用户
+        async function deleteUser(userId) {
+            if (!confirm('确定要删除这个用户吗？')) return;
+            
+            try {
+                const token = sessionStorage.getItem('acm_token');
+                const response = await fetch(`${API_BASE_URL}/admin/users/${userId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.success) {
+                        showStatusMessage('用户删除成功', 'success');
+                        loadAdminUsers();
+                    } else {
+                        showStatusMessage('用户删除失败', 'error');
+                    }
+                }
+            } catch (error) {
+                console.error('删除用户失败:', error);
+                showStatusMessage('删除用户失败', 'error');
+            }
+        }
+        
+        // 创建用户表单提交
+        const createUserForm = document.getElementById('createUserForm');
+        createUserForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('newUsername').value;
+            const password = document.getElementById('newPassword').value;
+            const role = document.getElementById('newRole').value;
+            
+            try {
+                const token = sessionStorage.getItem('acm_token');
+                const response = await fetch(`${API_BASE_URL}/admin/users`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ username, password, role })
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.success) {
+                        showStatusMessage('用户创建成功', 'success');
+                        createUserForm.reset();
+                        loadAdminUsers();
+                    } else {
+                        showStatusMessage(result.message || '用户创建失败', 'error');
+                    }
+                }
+            } catch (error) {
+                console.error('创建用户失败:', error);
+                showStatusMessage('创建用户失败', 'error');
+            }
+        });
+        
+        // 加载管理员提交记录
+        async function loadAdminSubmissions() {
+            if (currentUser.role !== 'admin') return;
+            
+            try {
+                const token = sessionStorage.getItem('acm_token');
+                const response = await fetch(`${API_BASE_URL}/admin/submissions`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.success) {
+                        renderAdminSubmissions(result.data.submissions || []);
+                    }
+                } else {
+                    showStatusMessage('加载提交记录失败', 'error');
+                }
+            } catch (error) {
+                console.error('加载提交记录失败:', error);
+                showStatusMessage('加载提交记录失败', 'error');
+            }
+        }
+        
+        // 渲染管理员提交记录
+        function renderAdminSubmissions(submissions) {
+            const tbody = document.getElementById('submissionTableBody');
+            tbody.innerHTML = '';
+            
+            submissions.forEach(submission => {
+                const row = document.createElement('tr');
+                const statusClass = submission.status === 'correct' ? 'status-correct' : 
+                                  submission.status === 'wrong' ? 'status-wrong' : 'status-pending';
+                const statusText = submission.status === 'correct' ? '正确' : 
+                                 submission.status === 'wrong' ? '错误' : '等待中';
+                
+                row.innerHTML = `
+                    <td>${submission.id}</td>
+                    <td>${submission.userId}</td>
+                    <td>${submission.problemId}</td>
+                    <td>${new Date(submission.submittedAt).toLocaleString()}</td>
+                    <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                    <td>
+                        <button class="btn btn-small btn-primary view-submission-btn" data-submission-id="${submission.id}">查看</button>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+            
+            // 添加事件监听器
+            document.querySelectorAll('.view-submission-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const submissionId = e.target.getAttribute('data-submission-id');
+                    viewSubmission(submissionId);
+                });
+            });
+        }
+        
+        // 查看提交详情
+        function viewSubmission(submissionId) {
+            // 这里可以实现提交详情的查看功能
+            showStatusMessage('查看提交详情功能开发中...', 'info');
+        }
+        
+        // 加载系统日志
+        async function loadAdminLogs() {
+            if (currentUser.role !== 'admin') return;
+            
+            try {
+                // 支持多种token存储位置，增加兼容性
+                const token = localStorage.getItem('acm_token') || 
+                             sessionStorage.getItem('acm_token') || 
+                             localStorage.getItem('authToken') ||
+                             localStorage.getItem('token') ||
+                             sessionStorage.getItem('authToken') ||
+                             sessionStorage.getItem('token');
+                const response = await fetch('/admin/logs', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                if (response.ok) {
+                    const result = await response.json();
+                    const logsContainer = document.getElementById('logsContainer');
+                    
+                    // 清空现有日志
+                    logsContainer.innerHTML = '';
+                    
+                    // 合并所有日志并按时间倒序排序
+                    const allLogs = [...result.operationLogs, ...result.anomalyLogs]
+                        .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+                    
+                    // 生成日志条目
+                    allLogs.forEach(log => {
+                        const logEntry = document.createElement('div');
+                        logEntry.className = `log-entry ${log.isAnomaly ? 'error' : ''}`;
+                        
+                        const timestamp = new Date(log.timestamp).toLocaleString('zh-CN');
+                        const level = log.isAnomaly ? 'WARN' : 'INFO';
+                        
+                        logEntry.innerHTML = `
+                            <div class="log-header">
+                                <span class="log-time">[${timestamp}]</span>
+                                <span class="log-level">${level}</span>
+                            </div>
+                            <div class="log-message">
+                                靶场: ${log.targetId || '系统'} - ${log.action} - ${log.details}
+                            </div>
+                        `;
+                        
+                        logsContainer.appendChild(logEntry);
+                    });
+                } else {
+                    showStatusMessage('获取日志失败', 'error');
+                }
+            } catch (error) {
+                console.error('获取日志失败:', error);
+                showStatusMessage('获取日志失败', 'error');
+            }
+        }
+        
+        // 刷新日志按钮
+        document.getElementById('refreshLogs').addEventListener('click', loadAdminLogs);
+        
+        // 清空日志按钮
+        document.getElementById('clearLogs').addEventListener('click', async () => {
+            if (confirm('确定要清空所有日志吗？')) {
+                try {
+                    const token = localStorage.getItem('acm_token');
+                    const response = await fetch('/admin/logs/clear', {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${token}`
+                        }
+                    });
+                    if (response.ok) {
+                        const logsContainer = document.getElementById('logsContainer');
+                        logsContainer.innerHTML = '<div class="log-entry"><span class="log-message">日志已清空</span></div>';
+                        showStatusMessage('日志已清空', 'success');
+                    } else {
+                        showStatusMessage('清空日志失败', 'error');
+                    }
+                } catch (error) {
+                    console.error('清空日志失败:', error);
+                    showStatusMessage('清空日志失败', 'error');
+                }
+            }
+        });
+        
+        // 初始化管理员面板（如果是管理员）
+        if (currentUser && currentUser.role === 'admin') {
+            loadAdminStats();
+        }
+        
+        // 监听管理员标签切换事件，如果切换到管理员面板则加载数据
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('admin-tab')) {
+                setTimeout(() => {
+                    const activeAdminTab = document.querySelector('.admin-tab-btn.active');
+                    if (activeAdminTab) {
+                        const tabId = activeAdminTab.getAttribute('data-admin-tab');
+                        if (tabId === 'users') {
+                            loadAdminUsers();
+                        } else if (tabId === 'submissions') {
+                            loadAdminSubmissions();
+                        } else if (tabId === 'logs') {
+                            loadAdminLogs();
+                        } else if (tabId === 'announcements') {
+                            loadAnnouncements();
+                        }
+                    }
+                    loadAdminStats();
+                }, 100);
+            }
+        });
+        
+        // ===== 公告管理功能 =====
+        
+        // DOM元素
+        const createAnnouncementBtn = document.getElementById('createAnnouncementBtn');
+        const refreshAnnouncementsBtn = document.getElementById('refreshAnnouncementsBtn');
+        const createAnnouncementSection = document.getElementById('createAnnouncementSection');
+        const cancelCreateAnnouncement = document.getElementById('cancelCreateAnnouncement');
+        const createAnnouncementForm = document.getElementById('createAnnouncementForm');
+        const announcementList = document.getElementById('announcementList');
+        const announcementEmptyState = document.getElementById('announcementEmptyState');
+        
+        // 加载公告列表
+        async function loadAnnouncements() {
+            if (currentUser.role !== 'admin') return;
+            
+            try {
+                const token = sessionStorage.getItem('acm_token');
+                const response = await fetch(`${API_BASE_URL}/announcements`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    const announcements = result.data || [];
+                    renderAnnouncements(announcements);
+                } else {
+                    showStatusMessage('加载公告失败', 'error');
+                    renderAnnouncements([]);
+                }
+            } catch (error) {
+                console.error('加载公告失败:', error);
+                showStatusMessage('加载公告失败', 'error');
+                renderAnnouncements([]);
+            }
+        }
+        
+        // 渲染公告列表
+        function renderAnnouncements(announcements) {
+            if (announcements.length === 0) {
+                announcementList.style.display = 'none';
+                announcementEmptyState.style.display = 'block';
+                return;
+            }
+            
+            announcementList.style.display = 'block';
+            announcementEmptyState.style.display = 'none';
+            
+            announcementList.innerHTML = '';
+            
+            announcements.forEach((announcement, index) => {
+                const announcementCard = document.createElement('div');
+                announcementCard.className = 'problem-card';
+                announcementCard.style.animation = `fadeInUp 0.5s ease-out ${index * 0.1}s forwards`;
+                
+                announcementCard.innerHTML = `
+                    <div class="problem-header">
+                        <div class="problem-id">#${announcement.id}</div>
+                        <div class="problem-difficulty difficulty-medium">公告</div>
+                    </div>
+                    <div class="problem-title">${announcement.title}</div>
+                    <div class="problem-score"><i class="icon-user"></i> ${announcement.author}</div>
+                    <div class="problem-score"><i class="icon-clock"></i> ${new Date(announcement.createdAt).toLocaleString()}</div>
+                    <div class="problem-description">${announcement.content}</div>
+                    <div class="problem-actions">
+                        <button class="btn btn-danger delete-announcement" data-id="${announcement.id}">删除</button>
+                    </div>
+                `;
+                
+                announcementList.appendChild(announcementCard);
+            });
+            
+            // 添加删除事件监听器
+            document.querySelectorAll('.delete-announcement').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const announcementId = e.target.getAttribute('data-id');
+                    deleteAnnouncement(announcementId);
+                });
+            });
+        }
+        
+        // 删除公告
+        async function deleteAnnouncement(announcementId) {
+            if (!confirm('确定要删除这个公告吗？')) return;
+            
+            try {
+                const token = sessionStorage.getItem('acm_token');
+                const response = await fetch(`${API_BASE_URL}/announcements/${announcementId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    showStatusMessage('公告删除成功', 'success');
+                    loadAnnouncements();
+                } else {
+                    const result = await response.json();
+                    showStatusMessage(result.error || '删除公告失败', 'error');
+                }
+            } catch (error) {
+                console.error('删除公告失败:', error);
+                showStatusMessage('删除公告失败', 'error');
+            }
+        }
+        
+        // 显示/隐藏创建公告表单
+        if (createAnnouncementBtn) {
+            createAnnouncementBtn.addEventListener('click', () => {
+                createAnnouncementSection.style.display = 'block';
+            });
+        }
+        
+        if (cancelCreateAnnouncement) {
+            cancelCreateAnnouncement.addEventListener('click', () => {
+                createAnnouncementSection.style.display = 'none';
+                createAnnouncementForm.reset();
+            });
+        }
+        
+        // 刷新公告列表
+        if (refreshAnnouncementsBtn) {
+            refreshAnnouncementsBtn.addEventListener('click', () => {
+                loadAnnouncements();
+                showStatusMessage('公告列表已刷新', 'success');
+            });
+        }
+        
+        // 创建公告表单提交
+        if (createAnnouncementForm) {
+            createAnnouncementForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const title = document.getElementById('announcementTitle').value;
+                const content = document.getElementById('announcementContent').value;
+                const author = document.getElementById('announcementAuthor').value;
+                
+                if (!title || !content) {
+                    showStatusMessage('标题和内容不能为空', 'error');
+                    return;
+                }
+                
+                try {
+                    const token = sessionStorage.getItem('acm_token');
+                    const response = await fetch(`${API_BASE_URL}/announcements`, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ title, content, author })
+                    });
+                    
+                    if (response.ok) {
+                        const result = await response.json();
+                        showStatusMessage('公告创建成功', 'success');
+                        createAnnouncementForm.reset();
+                        createAnnouncementSection.style.display = 'none';
+                        loadAnnouncements();
+                    } else {
+                        const result = await response.json();
+                        showStatusMessage(result.error || '创建公告失败', 'error');
+                    }
+                } catch (error) {
+                    console.error('创建公告失败:', error);
+                    showStatusMessage('创建公告失败', 'error');
+                }
+            });
+        }
+        
+        // ===== 实时监控系统功能 =====
+        
+        // 加载实时监控数据
+        async function loadMonitoringData() {
+            // 首先检查用户认证状态
+            // 支持多种token存储位置，增加兼容性
+            let token = localStorage.getItem('acm_token') || 
+                        sessionStorage.getItem('acm_token') || 
+                        localStorage.getItem('authToken') ||
+                        localStorage.getItem('token') ||
+                        sessionStorage.getItem('authToken') ||
+                        sessionStorage.getItem('token');
+            
+            const userStr = sessionStorage.getItem('acm_user');
+            
+            if (!token || !userStr) {
+                console.log('⚠️  未登录状态，跳转到登录页面');
+                window.location.href = 'login_system.html';
+                return;
+            }
+            
+            // 检查用户角色
+            let currentUser = null;
+            try {
+                currentUser = JSON.parse(userStr);
+                if (currentUser.role !== 'admin') {
+                    console.log('⚠️  非管理员用户，跳转到登录页面');
+                    window.location.href = 'login_system.html';
+                    return;
+                }
+            } catch (error) {
+                console.error('❌ 解析用户数据失败，跳转到登录页面:', error);
+                logout();
+                return;
+            }
+            
+            try {
+                console.log('🔄 开始加载监控数据');
+                console.log('🔑 当前用户:', currentUser.username, ', 角色:', currentUser.role);
+                
+                console.log('🔑 令牌信息:', {
+                    hasToken: !!token,
+                    tokenType: typeof token,
+                    tokenLength: token ? token.length : 0
+                });
+                
+                // 检查API_BASE_URL
+                console.log('🌐 API_BASE_URL:', API_BASE_URL);
+                
+                const apiUrl = `${API_BASE_URL}/admin/monitoring`;
+                console.log('📡 准备发送请求到:', apiUrl);
+                
+                const response = await fetch(apiUrl, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                console.log('📡 API响应状态:', response.status, response.statusText);
+                
+                // 获取响应头信息
+                const responseHeaders = Object.fromEntries(response.headers.entries());
+                console.log('📋 响应头:', responseHeaders);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('📊 原始监控数据:', data);
+                    
+                    // 从嵌套的data字段中获取实际数据
+                    const monitoringData = data.data || data;
+                    console.log('📊 处理后的监控数据:', monitoringData);
+                    
+                    updateMonitoringStats(monitoringData);
+                    updateRealTimeUsers(monitoringData.users || []);
+                    updateSystemLogs(monitoringData.logs || []);
+                    updateAlerts(monitoringData.alerts || []);
+                    updateCrossTargetDetection(monitoringData.crossTarget || []);
+                    
+                    console.log('✅ 监控数据加载完成');
+                } else {
+                    const errorText = await response.text();
+                    console.error('❌ API调用失败:', response.status, errorText);
+                    
+                    // 如果是403错误，清除token并重新登录
+                    if (response.status === 403) {
+                        console.log('❌ 权限验证失败，清除token并重新登录');
+                        // 清除所有token存储位置
+                        localStorage.removeItem('acm_token');
+                        sessionStorage.removeItem('acm_token');
+                        localStorage.removeItem('authToken');
+                        localStorage.removeItem('token');
+                        sessionStorage.removeItem('authToken');
+                        sessionStorage.removeItem('token');
+                        // 跳转到登录页面
+                        window.location.href = 'login_system.html';
+                        return;
+                    }
+                    
+                    // 其他错误仅显示错误信息
+                    showStatusMessage('加载监控数据失败，状态码: ' + response.status, 'error');
+                }
+            } catch (error) {
+                console.error('🔴 加载监控数据异常:', error);
+                console.error('🔴 异常详情:', error.stack);
+                
+                // 网络错误或其他异常，尝试重新登录
+                if (error instanceof TypeError && error.message.includes('fetch')) {
+                    console.log('❌ 网络错误，跳转到登录页面');
+                    window.location.href = 'login_system.html';
+                } else {
+                    showStatusMessage('加载监控数据异常: ' + error.message, 'error');
+                }
+            }
+        }
+        
+        // 更新监控统计数据
+        function updateMonitoringStats(data) {
+            if (document.getElementById('activeUsers')) {
+                document.getElementById('activeUsers').textContent = data.activeUsers || 0;
+                document.getElementById('totalOperations').textContent = data.totalOperations || 0;
+                document.getElementById('alertCount').textContent = data.alertCount || 0;
+                document.getElementById('sqlInjections').textContent = data.sqlInjections || 0;
+            }
+        }
+        
+        // 更新实时用户列表
+        function updateRealTimeUsers(users) {
+            const realTimeUsers = document.getElementById('realTimeUsers');
+            if (!realTimeUsers) return;
+            
+            if (!users || users.length === 0) {
+                realTimeUsers.innerHTML = '<div class="log-entry">当前没有在线用户</div>';
+                return;
+            }
+            
+            realTimeUsers.innerHTML = users.map(user => `
+                <div class="log-entry">
+                    <div class="log-timestamp">${new Date().toLocaleTimeString()}</div>
+                    <div class="log-level">${user.username}</div>
+                    <div>IP: ${user.ip} | 靶场: ${user.currentTarget || '无'} | 活动: ${user.activity || '浏览'}</div>
+                </div>
+            `).join('');
+        }
+        
+        // 更新系统日志
+        function updateSystemLogs(logs) {
+            const systemLogs = document.getElementById('systemLogs');
+            if (!systemLogs) return;
+            
+            if (!logs || logs.length === 0) {
+                systemLogs.innerHTML = '<div class="log-entry">暂无日志记录</div>';
+                return;
+            }
+            
+            systemLogs.innerHTML = logs.map(log => `
+                <div class="log-entry ${log.level || 'info'}">
+                    <div class="log-timestamp">${new Date(log.timestamp).toLocaleString()}</div>
+                    <div class="log-level">${log.level || 'info'}</div>
+                    <div>${log.message}</div>
+                    <div>用户: ${log.username || 'unknown'} | ${log.details || ''}</div>
+                </div>
+            `).join('');
+        }
+        
+        // 更新异常告警
+        function updateAlerts(alerts) {
+            const alertsList = document.getElementById('alertsList');
+            if (!alertsList) return;
+            
+            if (!alerts || alerts.length === 0) {
+                alertsList.innerHTML = '<div class="log-entry success">暂无异常告警</div>';
+                return;
+            }
+            
+            alertsList.innerHTML = alerts.map(alert => `
+                <div class="log-entry error">
+                    <div class="log-timestamp">${new Date(alert.timestamp).toLocaleString()}</div>
+                    <div class="log-level">ALERT</div>
+                    <div>${alert.message}</div>
+                    <div>用户: ${alert.username} | IP: ${alert.ip} | 靶场: ${alert.targetId}</div>
+                    <div>${alert.details || ''}</div>
+                </div>
+            `).join('');
+        }
+        
+        // 更新跨靶场检测结果
+        function updateCrossTargetDetection(data) {
+            const crossTargetLog = document.getElementById('crossTargetLog');
+            if (!crossTargetLog) return;
+            
+            if (!data || data.length === 0) {
+                crossTargetLog.innerHTML = '<div class="log-entry success">暂无跨靶场操作记录</div>';
+                return;
+            }
+            
+            crossTargetLog.innerHTML = data.map(record => `
+                <div class="log-entry warning">
+                    <div class="log-timestamp">${new Date(record.timestamp).toLocaleString()}</div>
+                    <div class="log-level">CROSS-TARGET</div>
+                    <div>用户: ${record.username} | IP: ${record.ip}</div>
+                    <div>从靶场 ${record.sourceTarget} 获取flag，尝试用于靶场 ${record.targetTarget}</div>
+                    <div>状态: ${record.status || '检测到'}</div>
+                </div>
+            `).join('');
+        }
+        
+        // 加载日志（带过滤）
+        async function loadLogs() {
+            if (currentUser.role !== 'admin') return;
+            
+            try {
+                // 支持多种token存储位置，增加兼容性
+                const token = localStorage.getItem('acm_token') || 
+                             sessionStorage.getItem('acm_token') || 
+                             localStorage.getItem('authToken') ||
+                             localStorage.getItem('token') ||
+                             sessionStorage.getItem('authToken') ||
+                             sessionStorage.getItem('token');
+                
+                const logLevel = document.getElementById('logLevel')?.value || 'all';
+                const url = `${API_BASE_URL}/admin/logs?level=${logLevel}`;
+                
+                console.log('📡 日志加载信息:', {
+                    url: url,
+                    hasToken: !!token,
+                    logLevel: logLevel
+                });
+                
+                const response = await fetch(url, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                console.log('📡 日志API响应状态:', response.status, response.statusText);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('📊 日志数据:', data);
+                    
+                    // 从嵌套的data字段中获取实际数据
+                    const logsData = data.data || data;
+                    updateSystemLogs(logsData.logs || []);
+                } else {
+                    const errorText = await response.text();
+                    console.error('📡 日志API调用失败:', response.status, errorText);
+                    showStatusMessage('加载日志失败，状态码: ' + response.status, 'error');
+                }
+            } catch (error) {
+                console.error('🔴 加载日志异常:', error);
+                showStatusMessage('加载日志异常: ' + error.message, 'error');
+            }
+        }
+        
+        // 实时监控标签切换事件
+        document.addEventListener('click', (e) => {
+            // 当切换到监控主标签时加载数据
+            if (e.target.classList.contains('tab') && e.target.dataset.tab === 'monitoring') {
+                setTimeout(() => {
+                    if (currentUser && currentUser.role === 'admin') {
+                        loadMonitoringData();
+                        // 设置定期更新
+                        setInterval(() => {
+                            loadMonitoringData();
+                        }, 5000); // 每5秒更新一次
+                    }
+                }, 100);
+            }
+            
+            // 当点击监控内部子标签时，根据需要加载数据
+            if (e.target.classList.contains('admin-tab-btn')) {
+                const tabId = e.target.getAttribute('data-admin-tab');
+                if (tabId === 'realtime' || tabId === 'alerts' || tabId === 'cross-target') {
+                    // 对于实时数据相关的子标签，重新加载监控数据
+                    loadMonitoringData();
+                } else if (tabId === 'logs') {
+                    // 对于日志标签，加载日志数据
+                    loadLogs();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

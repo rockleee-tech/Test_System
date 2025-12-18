@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>网络安全攻防竞赛系统 - 学生主页</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header-title {
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-name {
+            font-weight: 500;
+        }
+        
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        main {
+            flex: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            width: 100%;
+        }
+        
+        .welcome-section {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .welcome-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .welcome-subtitle {
+            font-size: 18px;
+            color: #666;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .feature-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+            text-align: center;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+        }
+        
+        .feature-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: #2575fc;
+        }
+        
+        .feature-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .feature-description {
+            font-size: 15px;
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        
+        .feature-btn {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: opacity 0.3s;
+            display: inline-block;
+            text-decoration: none;
+        }
+        
+        .feature-btn:hover {
+            opacity: 0.9;
+        }
+        
+        .stats-section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+        }
+        
+        .stats-title {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333;
+            text-align: center;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #f8f9fa;
+        }
+        
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2575fc;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transform: translateX(150%);
+            transition: transform 0.3s ease-out;
+            z-index: 1000;
+            max-width: 300px;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.success {
+            background-color: #4caf50;
+        }
+        
+        .notification.error {
+            background-color: #f44336;
+        }
+        
+        .notification.info {
+            background-color: #2196f3;
+        }
+        
+        @media (max-width: 768px) {
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .header-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <div class="header-title">网络安全攻防竞赛系统</div>
+            <div class="user-info">
+                <span class="user-name" id="username">加载中...</span>
+                <button class="logout-btn" id="logoutBtn">退出登录</button>
+            </div>
+        </div>
+    </header>
+    
+    <main>
+        <section class="welcome-section">
+            <h1 class="welcome-title">欢迎来到网络安全攻防竞赛系统</h1>
+            <p class="welcome-subtitle">在这里你可以挑战网络安全题目，提升攻防技能，与其他同学一较高下！</p>
+        </section>
+        
+        <section class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">📝</div>
+                <h2 class="feature-title">安全挑战</h2>
+                <p class="feature-description">挑战各种网络安全题目，包括Web安全、密码学和漏洞利用等。</p>
+                <a href="problem_solve.html" class="feature-btn">开始解题</a>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">🏆</div>
+                <h2 class="feature-title">实时排行榜</h2>
+                    <p class="feature-description">查看实时排行榜，了解你的排名和其他同学的安全技能水平。</p>
+                <a href="leaderboard.html" class="feature-btn">查看排名</a>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h2 class="feature-title">攻防滚榜</h2>
+                    <p class="feature-description">观看比赛滚榜，实时查看解题进度和排名变化。</p>
+                <a href="acm_scoreboard.html" class="feature-btn">观看滚榜</a>
+            </div>
+        </section>
+        
+        <section class="stats-section">
+            <h2 class="stats-title">我的统计</h2>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value" id="solvedCount">0</div>
+                    <div class="stat-label">已解决题目</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="totalScore">0</div>
+                    <div class="stat-label">总得分</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="attemptCount">0</div>
+                    <div class="stat-label">尝试次数</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="successRate">0%</div>
+                    <div class="stat-label">成功率</div>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <div class="notification" id="notification"></div>
+    
+    <!-- 引入配置文件 -->
+    <script src="config.js"></script>
+
+    <script>
+        const API_BASE_URL = window.API_BASE_URL;
+        
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            // 检查用户登录状态
+            checkLoginStatus();
+            
+            // 加载用户统计数据
+            loadUserStats();
+            
+            // 设置事件监听器
+            document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+        });
+        
+        // 检查登录状态
+        function checkLoginStatus() {
+            const token = localStorage.getItem('acm_token');
+            const userStr = localStorage.getItem('acm_user');
+            
+            if (!token || !userStr) {
+                window.location.href = 'login_system.html';
+                return false;
+            }
+            
+            try {
+                const user = JSON.parse(userStr);
+                document.getElementById('username').textContent = user.username;
+            } catch (error) {
+                console.error('解析用户数据失败:', error);
+                handleLogout();
+            }
+        }
+        
+        // 模拟加载用户统计数据
+        function loadUserStats() {
+            const userStr = localStorage.getItem('acm_user');
+            
+            if (!userStr) return;
+            
+            try {
+                const user = JSON.parse(userStr);
+                
+                // 模拟提交数据
+                const mockSubmissions = [
+                    { id: '1', userId: user.id, problemId: 'prob001', isCorrect: true, score: 10, timestamp: '2024-01-15T10:30:00Z' },
+                    { id: '2', userId: user.id, problemId: 'prob002', isCorrect: false, score: 0, timestamp: '2024-01-15T11:30:00Z' },
+                    { id: '3', userId: user.id, problemId: 'prob003', isCorrect: true, score: 20, timestamp: '2024-01-15T12:30:00Z' },
+                    { id: '4', userId: user.id, problemId: 'prob001', isCorrect: true, score: 10, timestamp: '2024-01-15T13:30:00Z' },
+                    { id: '5', userId: user.id, problemId: 'prob002', isCorrect: true, score: 20, timestamp: '2024-01-15T14:30:00Z' }
+                ];
+                
+                updateStats(mockSubmissions);
+            } catch (error) {
+                console.error('加载统计数据时出错:', error);
+            }
+        }
+        
+        // 更新统计数据
+        function updateStats(submissions) {
+            const solvedCount = submissions.filter(s => s.isCorrect).length;
+            const totalScore = submissions
+                .filter(s => s.isCorrect)
+                .reduce((sum, s) => sum + (s.score || 0), 0);
+            const attemptCount = submissions.length;
+            const successRate = attemptCount > 0 ? Math.round((solvedCount / attemptCount) * 100) : 0;
+            
+            // 动画更新数字
+            animateValue('solvedCount', 0, solvedCount, 1000);
+            animateValue('totalScore', 0, totalScore, 1000);
+            animateValue('attemptCount', 0, attemptCount, 1000);
+            animateValue('successRate', 0, successRate, 1000, '%');
+        }
+        
+        // 数字动画效果
+        function animateValue(id, start, end, duration, suffix = '') {
+            const element = document.getElementById(id);
+            const range = end - start;
+            const increment = range / (duration / 16);
+            let current = start;
+            
+            const timer = setInterval(() => {
+                current += increment;
+                if ((increment > 0 && current >= end) || (increment < 0 && current <= end)) {
+                    element.textContent = end + suffix;
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.round(current) + suffix;
+                }
+            }, 16);
+        }
+        
+        // 处理退出登录
+        function handleLogout() {
+            localStorage.removeItem('acm_token');
+            localStorage.removeItem('acm_user');
+            showNotification('已退出登录', 'success');
+            setTimeout(() => {
+                window.location.href = 'login_system.html';
+            }, 1000);
+        }
+        
+        // 显示通知
+        function showNotification(message, type = 'info') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            
+            // 显示通知
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 100);
+            
+            // 3秒后隐藏
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

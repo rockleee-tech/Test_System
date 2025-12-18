@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理员控制台 - 网络安全竞赛系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .admin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .admin-header {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2575fc;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .admin-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .admin-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2575fc, #6a11cb);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 20px;
+        }
+
+        .logout-btn {
+            background: linear-gradient(135deg, #f44336, #d32f2f);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(244, 67, 54, 0.4);
+        }
+
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            color: #2575fc;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .admin-tabs {
+            display: flex;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 15px 25px;
+            cursor: pointer;
+            font-weight: 500;
+            color: #666;
+            border-radius: 10px;
+            transition: all 0.3s;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .tab:hover {
+            background: rgba(37, 117, 252, 0.1);
+            color: #2575fc;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #2575fc, #6a11cb);
+            color: white;
+            box-shadow: 0 4px 10px rgba(37, 117, 252, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .user-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .user-table th,
+        .user-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .user-table th {
+            background: rgba(37, 117, 252, 0.1);
+            font-weight: 600;
+            color: #2575fc;
+        }
+
+        .user-table tr:hover {
+            background: rgba(37, 117, 252, 0.05);
+        }
+
+        .role-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .role-admin {
+            background: linear-gradient(135deg, #4caf50, #66bb6a);
+            color: white;
+        }
+
+        .role-teacher {
+            background: linear-gradient(135deg, #ff9800, #ffa726);
+            color: white;
+        }
+
+        .role-student {
+            background: linear-gradient(135deg, #2196f3, #42a5f5);
+            color: white;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            margin: 0 2px;
+            transition: all 0.3s;
+        }
+
+        .btn-edit {
+            background: #2196f3;
+            color: white;
+        }
+
+        .btn-delete {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-promote {
+            background: #4caf50;
+            color: white;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #2575fc;
+            outline: none;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #2575fc, #6a11cb);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(37, 117, 252, 0.4);
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.1), rgba(76, 175, 80, 0.2));
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            color: #4caf50;
+        }
+
+        .alert-error {
+            background: linear-gradient(135deg, rgba(244, 67, 54, 0.1), rgba(244, 67, 54, 0.2));
+            border: 1px solid rgba(244, 67, 54, 0.3);
+            color: #f44336;
+        }
+
+        .chart-container {
+            height: 300px;
+            background: rgba(37, 117, 252, 0.05);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-style: italic;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .admin-header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+
+            .admin-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .admin-tabs {
+                flex-direction: column;
+            }
+
+            .tab {
+                text-align: center;
+            }
+
+            .user-table {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- 管理员头部 -->
+        <div class="admin-header">
+            <div class="admin-title">
+                <span>🛡️</span>
+                <span>管理员控制台</span>
+            </div>
+            <div class="admin-info">
+                <div>
+                    <div style="font-weight: 600;">管理员</div>
+                    <div style="font-size: 14px; color: #666;">系统管理员</div>
+                </div>
+                <div class="admin-avatar" id="adminAvatar">A</div>
+                <button class="logout-btn" onclick="logout()">退出登录</button>
+            </div>
+        </div>
+
+        <!-- 系统统计 -->
+        <div class="admin-stats" id="adminStats">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-number" id="totalUsers">0</div>
+                <div class="stat-label">总用户数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📚</div>
+                <div class="stat-number" id="totalProblems">0</div>
+                <div class="stat-label">题目总数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📝</div>
+                <div class="stat-number" id="totalSubmissions">0</div>
+                <div class="stat-label">提交总数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🏆</div>
+                <div class="stat-number" id="activeUsers">0</div>
+                <div class="stat-label">活跃用户</div>
+            </div>
+        </div>
+
+        <!-- 管理选项卡 -->
+        <div class="admin-tabs">
+            <div class="tab active" onclick="switchTab('users')">👥 用户管理</div>
+            <div class="tab" onclick="switchTab('problems')">📚 题目管理</div>
+            <div class="tab" onclick="switchTab('submissions')">📝 提交管理</div>
+            <div class="tab" onclick="switchTab('announcements')">📢 公告管理</div>
+            <div class="tab" onclick="switchTab('system')">⚙️ 系统设置</div>
+            <div class="tab" onclick="switchTab('logs')">📊 系统日志</div>
+        </div>
+
+        <!-- 用户管理 -->
+        <div class="tab-content active" id="usersTab">
+            <h3>用户管理</h3>
+            <div id="usersAlert"></div>
+            
+            <div style="margin-bottom: 20px;">
+                <button class="submit-btn" onclick="showCreateUserModal()">➕ 创建用户</button>
+                <button class="submit-btn" onclick="refreshUsers()" style="margin-left: 10px; background: linear-gradient(135deg, #4caf50, #66bb6a);">🔄 刷新数据</button>
+            </div>
+
+            <table class="user-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>用户名</th>
+                        <th>角色</th>
+                        <th>分数</th>
+                        <th>注册时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                    <tr>
+                        <td colspan="6" style="text-align: center; color: #666;">加载中...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 题目管理 -->
+        <div class="tab-content" id="problemsTab">
+            <h3>题目管理</h3>
+            <div style="margin-bottom: 20px;">
+                <button class="submit-btn" onclick="window.open('problem_manager.html', '_blank')">➕ 添加新题目</button>
+                <button class="submit-btn" onclick="refreshProblems()" style="margin-left: 10px; background: linear-gradient(135deg, #4caf50, #66bb6a);">🔄 刷新数据</button>
+            </div>
+
+            <div class="chart-container">
+                题目统计图表将在此显示
+            </div>
+        </div>
+
+        <!-- 提交管理 -->
+        <div class="tab-content" id="submissionsTab">
+            <h3>提交管理</h3>
+            <div style="margin-bottom: 20px;">
+                <button class="submit-btn" onclick="refreshSubmissions()" style="background: linear-gradient(135deg, #4caf50, #66bb6a);">🔄 刷新数据</button>
+            </div>
+
+            <table class="user-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>用户</th>
+                        <th>题目</th>
+                        <th>状态</th>
+                        <th>分数</th>
+                        <th>提交时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="submissionsTableBody">
+                    <tr>
+                        <td colspan="7" style="text-align: center; color: #666;">加载中...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 公告管理 -->
+        <div class="tab-content" id="announcementsTab">
+            <h3>公告管理</h3>
+            <div id="announcementsAlert"></div>
+            
+            <div style="margin-bottom: 20px;">
+                <button class="submit-btn" onclick="showCreateAnnouncementModal()">➕ 创建公告</button>
+                <button class="submit-btn" onclick="refreshAnnouncements()" style="margin-left: 10px; background: linear-gradient(135deg, #4caf50, #66bb6a);">🔄 刷新数据</button>
+            </div>
+
+            <table class="user-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>标题</th>
+                        <th>作者</th>
+                        <th>创建时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="announcementsTableBody">
+                    <tr>
+                        <td colspan="5" style="text-align: center; color: #666;">加载中...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 系统设置 -->
+        <div class="tab-content" id="systemTab">
+            <h3>系统设置</h3>
+            
+            <div class="form-group">
+                <label>系统标题</label>
+                <input type="text" id="systemTitle" value="网络安全竞赛系统" />
+            </div>
+            
+            <div class="form-group">
+                <label>最大登录尝试次数</label>
+                <input type="number" id="maxLoginAttempts" value="5" min="1" max="10" />
+            </div>
+            
+            <div class="form-group">
+                <label>JWT令牌过期时间（小时）</label>
+                <input type="number" id="jwtExpiration" value="24" min="1" max="168" />
+            </div>
+            
+            <div class="form-group">
+                <label>启用用户注册</label>
+                <select id="enableRegistration">
+                    <option value="true" selected>是</option>
+                    <option value="false">否</option>
+                </select>
+            </div>
+
+            <button class="submit-btn" onclick="saveSystemSettings()">💾 保存设置</button>
+        </div>
+
+        <!-- 系统日志 -->
+        <div class="tab-content" id="logsTab">
+            <h3>系统日志</h3>
+            <div style="margin-bottom: 20px;">
+                <button class="submit-btn" onclick="refreshLogs()" style="background: linear-gradient(135deg, #4caf50, #66bb6a);">🔄 刷新日志</button>
+                <button class="submit-btn" onclick="exportLogs()" style="margin-left: 10px; background: linear-gradient(135deg, #ff9800, #ffa726);">📥 导出日志</button>
+            </div>
+
+            <div class="chart-container" style="height: 400px; overflow-y: auto; text-align: left; padding: 20px;">
+                <div id="systemLogs" style="font-family: monospace; font-size: 12px; line-height: 1.5;">
+                    系统日志将在此显示...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 创建用户模态框 -->
+    <div class="modal" id="createUserModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>创建新用户</h3>
+                <button class="close-modal" onclick="closeCreateUserModal()">&times;</button>
+            </div>
+            
+            <form onsubmit="createUser(event)">
+                <div class="form-group">
+                    <label>用户名</label>
+                    <input type="text" id="newUsername" required minlength="3" maxlength="20" />
+                </div>
+                
+                <div class="form-group">
+                    <label>密码</label>
+                    <input type="password" id="newPassword" required minlength="6" />
+                </div>
+                
+                <div class="form-group">
+                    <label>角色</label>
+                    <select id="newRole" required>
+                        <option value="student">学生</option>
+                        <option value="teacher">教师</option>
+                        <option value="admin">管理员</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>显示名称（可选）</label>
+                    <input type="text" id="newDisplayName" />
+                </div>
+                
+                <button type="submit" class="submit-btn" style="width: 100%;">创建用户</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 创建公告模态框 -->
+    <div class="modal" id="createAnnouncementModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>创建新公告</h3>
+                <button class="close-modal" onclick="closeCreateAnnouncementModal()">&times;</button>
+            </div>
+            
+            <form onsubmit="createAnnouncement(event)">
+                <div class="form-group">
+                    <label>标题</label>
+                    <input type="text" id="newAnnouncementTitle" required minlength="3" maxlength="100" />
+                </div>
+                
+                <div class="form-group">
+                    <label>内容</label>
+                    <textarea id="newAnnouncementContent" rows="6" required minlength="10" maxlength="1000"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>作者（可选）</label>
+                    <input type="text" id="newAnnouncementAuthor" maxlength="20" />
+                </div>
+                
+                <button type="submit" class="submit-btn" style="width: 100%;">创建公告</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentAdminUser = null;
+
+        // 初始化管理员面板
+        async function initAdminPanel() {
+            // 检查是否已登录且为管理员
+            const token = localStorage.getItem('authToken');
+            if (!token) {
+                alert('请先登录管理员账户');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // 验证管理员权限
+            try {
+                const response = await fetch('/api/auth/verify', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                const data = await response.json();
+                if (!data.success || data.data.user.role !== 'admin') {
+                    alert('权限不足，需要管理员权限');
+                    window.location.href = 'index.html';
+                    return;
+                }
+
+                currentAdminUser = data.data.user;
+                document.getElementById('adminAvatar').textContent = currentAdminUser.username.charAt(0).toUpperCase();
+                await loadAdminStats();
+                await loadUsers();
+            } catch (error) {
+                console.error('初始化失败:', error);
+                alert('初始化失败，请重新登录');
+                window.location.href = 'index.html';
+            }
+        }
+
+        // 加载管理员统计
+        async function loadAdminStats() {
+            try {
+                const token = localStorage.getItem('authToken');
+                const response = await fetch('/api/admin/stats', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    document.getElementById('totalUsers').textContent = data.data.totalUsers || 0;
+                    document.getElementById('totalProblems').textContent = data.data.totalProblems || 0;
+                    document.getElementById('totalSubmissions').textContent = data.data.totalSubmissions || 0;
+                    document.getElementById('activeUsers').textContent = data.data.activeUsers || 0;
+                }
+            } catch (error) {
+                console.error('加载统计失败:', error);
+            }
+        }
+
+        // 加载用户列表
+        async function loadUsers() {
+            try {
+                const token = localStorage.getItem('authToken');
+                const response = await fetch('/api/admin/users', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                const data = await response.json();
+                const tbody = document.getElementById('usersTableBody');
+
+                if (data.success && data.data.users) {
+                    tbody.innerHTML = data.data.users.map(user => `
+                        <tr>
+                            <td>${user.id}</td>
+                            <td>${user.username}</td>
+                            <td><span class="role-badge role-${user.role}">${getRoleName(user.role)}</span></td>
+                            <td>${user.score || 0}</td>
+                            <td>${formatDate(user.registeredAt)}</td>
+                            <td>
+                                <button class="action-btn btn-edit" onclick="editUser('${user.id}')">编辑</button>
+                                <button class="action-btn btn-promote" onclick="changeUserRole('${user.id}', '${user.role}')">${user.role === 'admin' ? '降级' : '升级'}</button>
+                                <button class="action-btn btn-delete" onclick="deleteUser('${user.id}')">删除</button>
+                            </td>
+                        </tr>
+                    `).join('');
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #666;">无用户数据</td></tr>';
+                }
+            } catch (error) {
+                console.error('加载用户失败:', error);
+                showAlert('usersAlert', '加载用户失败', 'error');
+            }
+        }
+
+        // 获取角色中文名
+        function getRoleName(role) {
+            const roleMap = {
+                'admin': '管理员',
+                'teacher': '教师',
+                'student': '学生'
+            };
+            return roleMap[role] || role;
+        }
+
+        // 格式化日期
+        function formatDate(dateString) {
+            if (!dateString) return 'N/A';
+            return new Date(dateString).toLocaleString('zh-CN');
+        }
+
+        // 切换选项卡
+        function switchTab(tabName) {
+            // 隐藏所有选项卡内容
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+
+            // 移除所有选项卡的active状态
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // 显示选中的选项卡
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            event.target.classList.add('active');
+
+            // 根据选项卡加载对应数据
+            switch (tabName) {
+                case 'users':
+                    loadUsers();
+                    break;
+                case 'problems':
+                    loadProblems();
+                    break;
+                case 'submissions':
+                    loadSubmissions();
+                    break;
+                case 'announcements':
+                    loadAnnouncements();
+                    break;
+                case 'system':
+                    loadSystemSettings();
+                    break;
+                case 'logs':
+                    loadSystemLogs();
+                    break;
+            }
+        }
+
+        // 显示创建用户模态框
+        function showCreateUserModal() {
+            document.getElementById('createUserModal').style.display = 'block';
+        }
+
+        // 关闭创建用户模态框
+        function closeCreateUserModal() {
+            document.getElementById('createUserModal').style.display = 'none';
+            // 清空表单
+            document.getElementById('newUsername').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('newRole').value = 'student';
+            document.getElementById('newDisplayName').value = '';
+        }
+
+        // 创建用户
+        async function createUser(event) {
+            event.preventDefault();
+
+            const username = document.getElementById('newUsername').value;
+            const password = document.getElementById('newPassword').value;
+            const role = document.getElementById('newRole').value;
+            const displayName = document.getElementById('newDisplayName').value;
+
+            try {
+                const token = localStorage.getItem('authToken');
+                const response = await fetch('/api/admin/create-user', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        username,
+                        password,
+                        role,
+                        displayName
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('usersAlert', '用户创建成功！', 'success');
+                    closeCreateUserModal();
+                    loadUsers();
+                    loadAdminStats();
+                } else {
+                    showAlert('usersAlert', data.error || '创建用户失败', 'error');
+                }
+            } catch (error) {
+                console.error('创建用户失败:', error);
+                showAlert('usersAlert', '创建用户失败：' + error.message, 'error');
+            }
+        }
+
+        // 显示提示信息
+        function showAlert(containerId, message, type) {
+            const container = document.getElementById(containerId);
+            const alertClass = type === 'success' ? 'alert-success' : 'alert-error';
+            container.innerHTML = `<div class="alert ${alertClass}">${message}</div>`;
+            
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 5000);
+        }
+
+        // 编辑用户
+        function editUser(userId) {
+            alert('编辑用户功能开发中...');
+        }
+
+        // 改变用户角色
+        async function changeUserRole(userId, currentRole) {
+            if (!confirm(`确定要${currentRole === 'admin' ? '降级' : '升级'}该用户吗？`)) {
+                return;
+            }
+
+            try {
+                const token = localStorage.getItem('authToken');
+                const newRole = currentRole === 'admin' ? 'student' : 'admin';
+                
+                const response = await fetch('/api/admin/change-user-role', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        userId,
+                        newRole
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('usersAlert', '用户角色更新成功！', 'success');
+                    loadUsers();
+                } else {
+                    showAlert('usersAlert', data.error || '更新用户角色失败', 'error');
+                }
+            } catch (error) {
+                console.error('更新用户角色失败:', error);
+                showAlert('usersAlert', '更新用户角色失败：' + error.message, 'error');
+            }
+        }
+
+        // 删除用户
+        async function deleteUser(userId) {
+            if (!confirm('确定要删除该用户吗？此操作不可恢复！')) {
+                return;
+            }
+
+            try {
+                const token = localStorage.getItem('authToken');
+                const response = await fetch(`/api/admin/delete-user/${userId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('usersAlert', '用户删除成功！', 'success');
+                    loadUsers();
+                    loadAdminStats();
+                } else {
+                    showAlert('usersAlert', data.error || '删除用户失败', 'error');
+                }
+            } catch (error) {
+                console.error('删除用户失败:', error);
+                showAlert('usersAlert', '删除用户失败：' + error.message, 'error');
+            }
+        }
+
+        // 显示创建公告模态框
+        function showCreateAnnouncementModal() {
+            document.getElementById('createAnnouncementModal').style.display = 'block';
+        }
+
+        // 关闭创建公告模态框
+        function closeCreateAnnouncementModal() {
+            document.getElementById('createAnnouncementModal').style.display = 'none';
+            // 清空表单
+            document.getElementById('newAnnouncementTitle').value = '';
+            document.getElementById('newAnnouncementContent').value = '';
+            document.getElementById('newAnnouncementAuthor').value = '';
+        }
+
+        // 加载公告列表
+        async function loadAnnouncements() {
+            try {
+                const token = localStorage.getItem('authToken');
+                const response = await fetch('/api/announcements', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                const data = await response.json();
+                const tbody = document.getElementById('announcementsTableBody');
+
+                if (data.success && data.data) {
+                    tbody.innerHTML = data.data.map(announcement => `
+                        <tr>
+                            <td>${announcement.id}</td>
+                            <td>${announcement.title}</td>
+                            <td>${announcement.author}</td>
+                            <td>${formatDate(announcement.createdAt)}</td>
+                            <td>
+                                <button class="action-btn btn-edit" onclick="editAnnouncement('${announcement.id}')">编辑</button>
+                                <button class="action-btn btn-delete" onclick="deleteAnnouncement('${announcement.id}')">删除</button>
+                            </td>
+                        </tr>
+                    `).join('');
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #666;">无公告数据</td></tr>';
+                }
+            } catch (error) {
+                console.error('加载公告失败:', error);
+                showAlert('announcementsAlert', '加载公告失败：' + error.message, 'error');
+            }
+        }
+
+        // 创建公告
+        async function createAnnouncement(event) {
+            event.preventDefault();
+
+            const title = document.getElementById('newAnnouncementTitle').value;
+            const content = document.getElementById('newAnnouncementContent').value;
+            const author = document.getElementById('newAnnouncementAuthor').value;
+
+            try {
+                const token = localStorage.getItem('authToken');
+                const response = await fetch('/api/announcements', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        title,
+                        content,
+                        author: author || 'admin'
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('announcementsAlert', '公告创建成功！', 'success');
+                    closeCreateAnnouncementModal();
+                    loadAnnouncements();
+                } else {
+                    showAlert('announcementsAlert', data.error || '创建公告失败', 'error');
+                }
+            } catch (error) {
+                console.error('创建公告失败:', error);
+                showAlert('announcementsAlert', '创建公告失败：' + error.message, 'error');
+            }
+        }
+
+        // 编辑公告
+        function editAnnouncement(announcementId) {
+            alert('编辑公告功能开发中...');
+        }
+
+        // 删除公告
+        async function deleteAnnouncement(announcementId) {
+            if (!confirm('确定要删除该公告吗？此操作不可恢复！')) {
+                return;
+            }
+
+            try {
+                const token = localStorage.getItem('authToken');
+                const response = await fetch(`/api/announcements/${announcementId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('announcementsAlert', '公告删除成功！', 'success');
+                    loadAnnouncements();
+                } else {
+                    showAlert('announcementsAlert', data.error || '删除公告失败', 'error');
+                }
+            } catch (error) {
+                console.error('删除公告失败:', error);
+                showAlert('announcementsAlert', '删除公告失败：' + error.message, 'error');
+            }
+        }
+
+        // 刷新公告数据
+        function refreshAnnouncements() {
+            loadAnnouncements();
+        }
+
+        // 刷新用户数据
+        function refreshUsers() {
+            loadUsers();
+            loadAdminStats();
+        }
+
+        // 退出登录
+        function logout() {
+            localStorage.removeItem('authToken');
+            window.location.href = 'index.html';
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', initAdminPanel);
+    </script>
+</body>
+</html>
