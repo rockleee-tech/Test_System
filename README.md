@@ -236,7 +236,7 @@ const CONFIG = {
 | `node create_admin.js` | 创建管理员账户 |
 | `node add_admin_simple.js` | 简单添加管理员 |
 
-## 十二、联系方式
+
 
 如有问题或建议，请联系系统管理员。
 
